@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum GenerationStage {
+  CARTOON
+  PREVIEW_3D
+  FINAL_3D
+}
+
+enum GenerationStatus {
+  PENDING
+  PROCESSING
+  DONE
+  FAILED
+}
+
+enum QuoteStatus {
+  PENDING
+  CLOSED
+  ABANDONED
+  EXPIRED
+}
+
+enum OrderStatus {
+  QUOTE_APPROVED
+  IN_PRODUCTION
+  PRINTED
+  SHIPPED_OR_READY
+  DELIVERED
+}
+
+enum RecallChannel {
+  EMAIL
+  PUSH
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  name          String?
+  createdAt     DateTime  @default(now())
+
+  sessions      Session[]
+  generations   GenerationAttempt[]
+  quotes        Quote[]
+  orders        Order[]
+  storeOrders   StoreOrder[]
+}
+
+// Família de refresh tokens — permite revogar tudo em caso de reuso indevido
+model Session {
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id])
+  refreshTokenHash  String
+  familyId          String
+  revokedAt         DateTime?
+  expiresAt         DateTime
+  createdAt         DateTime  @default(now())
+}
+
+model GenerationAttempt {
+  id           String            @id @default(cuid())
+  userId       String?
+  sessionKey   String?           // para usuário anônimo/curioso ainda sem cadastro
+  user         User?             @relation(fields: [userId], references: [id])
+  stage        GenerationStage
+  status       GenerationStatus  @default(PENDING)
+  provider     String            // ex: "gpt-image-1.5" | "meshy"
+  creditsUsed  Int               @default(0)
+  costUsd      Decimal           @db.Decimal(10, 4)
+  inputUrl     String?
+  outputUrl    String?           // preview decimado/com marca d'água, nunca o arquivo final
+  createdAt    DateTime          @default(now())
+
+  quotes       Quote[]
+}
+
+model Quote {
+  id                    String      @id @default(cuid())
+  userId                String
+  user                  User        @relation(fields: [userId], references: [id])
+  generationAttemptId   String?
+  generationAttempt     GenerationAttempt? @relation(fields: [generationAttemptId], references: [id])
+  priceBrl              Decimal     @db.Decimal(10, 2)
+  status                QuoteStatus @default(PENDING)
+  expiresAt             DateTime
+  createdAt             DateTime    @default(now())
+  closedAt              DateTime?
+
+  order                 Order?
+  recallEvents          RecallEvent[]
+}
+
+model Order {
+  id          String      @id @default(cuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  quoteId     String      @unique
+  quote       Quote       @relation(fields: [quoteId], references: [id])
+  status      OrderStatus @default(QUOTE_APPROVED)
+  finalModelUrl String?   // liberado só após pagamento confirmado
+  createdAt   DateTime    @default(now())
+
+  payment     Payment?
+}
+
+model Payment {
+  id                String   @id @default(cuid())
+  orderId           String   @unique
+  order             Order    @relation(fields: [orderId], references: [id])
+  stripePaymentId   String   @unique
+  amountBrl         Decimal  @db.Decimal(10, 2)
+  isPartial         Boolean  @default(false)
+  status            String
+  createdAt         DateTime @default(now())
+}
+
+model RecallEvent {
+  id           String        @id @default(cuid())
+  quoteId      String
+  quote        Quote         @relation(fields: [quoteId], references: [id])
+  channel      RecallChannel
+  sentAt       DateTime      @default(now())
+  openedAt     DateTime?
+  convertedAt  DateTime?
+}
+
+model StoreProduct {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  priceBrl    Decimal  @db.Decimal(10, 2)
+  stock       Int      @default(0)
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+}
+
+model StoreOrder {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  totalBrl   Decimal  @db.Decimal(10, 2)
+  status     String
+  createdAt  DateTime @default(now())
+}
+
+model PrintLibraryItem {
+  id          String   @id @default(cuid())
+  title       String
+  category    String?
+  imageUrl    String
+  createdAt   DateTime @default(now())
+}
