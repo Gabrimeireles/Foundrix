@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body{margin:0;background:#0F1115;font-family:'Inter',system-ui,sans-serif;color:#fff}
+    a{color:#FF6A00}
+    a:hover{color:#E65E00}
+    ::selection{background:#FF6A00;color:#fff}
+    input[type=range]{accent-color:#FF6A00}
+    button{font-family:'Inter',system-ui,sans-serif}
+    .fx-hex{background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,.08) 1px, transparent 0);background-size:14px 14px}
+    .fx-diamond{width:6px;height:6px;background:#FF6A00;transform:rotate(45deg);flex:none}
+  </style>
+</helmet>
+
+<div style="min-height:100vh;width:100%;background:#1A1D23;display:flex;flex-direction:column;box-sizing:border-box">
+  <div style="width:100%;max-width:520px;margin:0 auto;background:#1A1D23;display:flex;flex-direction:column;flex:1">
+
+    <!-- HEADER -->
+    <div style="position:sticky;top:0;z-index:20;flex:none">
+      <div class="fx-hex" style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#1A1D23;color:#fff;border-bottom:1px solid #2E323B">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:26px;height:26px;border-radius:6px;background:#FF6A00;display:flex;align-items:center;justify-content:center;font:800 12px 'Orbitron'">F</div>
+          <span style="font:700 15px 'Orbitron';letter-spacing:0.02em">{{ screenTitle }}</span>
+        </div>
+        <button onClick="{{ toggleMenu }}" style="background:transparent;border:none;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px" aria-label="menu">
+          <div style="width:18px;height:2px;background:#fff;border-radius:2px"></div>
+          <div style="width:18px;height:2px;background:#fff;border-radius:2px"></div>
+          <div style="width:18px;height:2px;background:#fff;border-radius:2px"></div>
+        </button>
+      </div>
+      <sc-if value="{{ showProgress }}" hint-placeholder-val="{{ true }}">
+        <div style="height:3px;background:#2E323B">
+          <div style="{{ progressFillStyle }}"></div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;top:100%;left:0;right:0;background:#22262E;border-bottom:1px solid #2E323B;box-shadow:0 12px 24px rgba(0,0,0,.4);z-index:10;max-height:70vh;overflow-y:auto">
+          <div style="padding:10px 16px 4px;font:700 10.5px 'Inter';color:#A8ADB3;text-transform:uppercase;letter-spacing:.05em">Comprar</div>
+          <sc-for list="{{ buyMenuItems }}" as="m" hint-placeholder-count="5">
+            <div onClick="{{ m.onClick }}" style="{{ m.style }}">{{ m.num }}. {{ m.label }}</div>
+          </sc-for>
+          <div style="padding:12px 16px 4px;font:700 10.5px 'Inter';color:#A8ADB3;text-transform:uppercase;letter-spacing:.05em;border-top:1px solid #2E323B">Site</div>
+          <sc-for list="{{ siteMenuItems }}" as="m" hint-placeholder-count="5">
+            <div onClick="{{ m.onClick }}" style="{{ m.style }}">{{ m.label }}</div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+
+    <!-- CONTENT -->
+    <div style="{{ contentWrapStyle }}">
+
+      <!-- SCREEN 0: UPLOAD / LANDING -->
+      <sc-if value="{{ isScreen0 }}" hint-placeholder-val="{{ true }}">
+        <div style="display:inline-flex;align-items:center;gap:6px;background:#2E323B;color:#FF8A3D;font:600 11px 'Inter';padding:6px 12px;border-radius:999px;margin-bottom:16px"><span class="fx-diamond"></span>Prévia fiel · Impressão nacional</div>
+        <h1 style="font:700 25px/1.3 'Orbitron';letter-spacing:0.01em;margin:0 0 12px;color:#fff">Sua foto vira uma peça de verdade</h1>
+        <p style="font:400 14.5px/1.55 'Inter';color:#A8ADB3;margin:0 0 20px">Envie uma foto, veja o cartoon, aprove o modelo 3D e receba a peça impressa na sua casa.</p>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:28px">
+          <button onClick="{{ goToScreen1 }}" style="background:#FF6A00;color:#fff;border:none;font:700 15px 'Inter';padding:14px;border-radius:12px;cursor:pointer;box-shadow:0 4px 14px rgba(255,106,0,.35)">Enviar minha foto</button>
+          <button onClick="{{ goToLibrary }}" style="background:transparent;color:#fff;border:1px solid #3A3F49;font:700 15px 'Inter';padding:14px;border-radius:12px;cursor:pointer">Ver biblioteca de peças</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="background:#22262E;border:1px solid #2E323B;border-radius:14px;padding:16px;display:flex;gap:14px;align-items:center">
+            <div style="background:repeating-linear-gradient(45deg,#2E323B 0 8px,#22262E 8px 16px);width:64px;height:64px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font:600 8.5px ui-monospace,monospace;color:#A8ADB3;text-align:center">foto</div>
+            <div><div style="font:700 13.5px 'Inter';color:#fff">1. Foto</div><div style="font:400 12.5px/1.4 'Inter';color:#A8ADB3">Uma selfie ou foto de corpo inteiro</div></div>
+          </div>
+          <div style="background:#22262E;border:1px solid #2E323B;border-radius:14px;padding:16px;display:flex;gap:14px;align-items:center">
+            <div style="background:repeating-linear-gradient(45deg,#2E323B 0 8px,#22262E 8px 16px);width:64px;height:64px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font:600 8.5px ui-monospace,monospace;color:#FF8A3D;text-align:center">cartoon</div>
+            <div><div style="font:700 13.5px 'Inter';color:#fff">2. Cartoon</div><div style="font:400 12.5px/1.4 'Inter';color:#A8ADB3">Estilo ilustrado, gerado em segundos</div></div>
+          </div>
+          <div style="background:#22262E;border:1px solid #2E323B;border-radius:14px;padding:16px;display:flex;gap:14px;align-items:center">
+            <div style="background:repeating-linear-gradient(45deg,#2E323B 0 8px,#22262E 8px 16px);width:64px;height:64px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font:600 8.5px ui-monospace,monospace;color:#A8ADB3;text-align:center">peça</div>
+            <div><div style="font:700 13.5px 'Inter';color:#fff">3. Peça física</div><div style="font:400 12.5px/1.4 'Inter';color:#A8ADB3">Impressa em 3D e enviada até você</div></div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- SCREEN 1: CARTOON RESULT -->
+      <sc-if value="{{ isScreen1 }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <h2 style="font:700 19px 'Orbitron';color:#fff;margin:0">Seu cartoon ficou assim</h2>
+          <div style="background:#2E323B;color:#FF8A3D;font:600 11px 'Inter';padding:5px 10px;border-radius:999px;white-space:nowrap">{{ creditsLabel }}</div>
+        </div>
+
+        <div style="position:relative;background:#22262E;border:1px solid #2E323B;border-radius:16px;overflow:hidden;margin-bottom:14px">
+          <div style="{{ mainPreviewStyle }}">{{ mainAttemptLabel }}</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:22px">
+          <button onClick="{{ goToScreen2 }}" style="background:#FF6A00;color:#fff;border:none;font:700 14px 'Inter';padding:13px;border-radius:11px;cursor:pointer">Continuar para o 3D</button>
+          <button onClick="{{ regenerate }}" disabled="{{ regenDisabled }}" style="{{ regenButtonStyle }}">{{ regenButtonLabel }}</button>
+        </div>
+
+        <div style="font:700 12.5px 'Inter';color:#fff;margin-bottom:8px">Suas tentativas</div>
+        <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">
+          <sc-for list="{{ attempts }}" as="att" hint-placeholder-count="3">
+            <div onClick="{{ att.onSelect }}" style="{{ att.thumbStyle }}">
+              <div style="font:600 10px ui-monospace,monospace">{{ att.label }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ noCreditsLeft }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:18px;background:#2E2320;border:1px solid #5C3A1F;border-radius:14px;padding:14px 16px">
+            <div style="font:700 13px 'Inter';color:#FF8A3D;margin-bottom:4px">Suas tentativas grátis acabaram</div>
+            <div style="font:400 12px 'Inter';color:#A8ADB3;margin-bottom:10px">Compre mais tentativas para gerar novas versões</div>
+            <button style="background:#FF6A00;color:#fff;border:none;font:700 13px 'Inter';padding:10px 16px;border-radius:10px;cursor:pointer;width:100%">Comprar mais</button>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <!-- SCREEN 2: 3D PREVIEW -->
+      <sc-if value="{{ isScreen2 }}" hint-placeholder-val="{{ false }}">
+        <h2 style="font:700 19px 'Orbitron';color:#fff;margin:0 0 14px">Prévia do modelo 3D</h2>
+        <div class="fx-hex" style="position:relative;background:#0F1115;border:1px solid #2E323B;border-radius:18px;height:280px;display:flex;align-items:center;justify-content:center;overflow:hidden;perspective:800px">
+          <div style="{{ objectStyle }}">peça 3D</div>
+          <div style="position:absolute;top:12px;right:12px;background:rgba(255,255,255,.08);backdrop-filter:blur(6px);color:#fff;font:600 10px 'Inter';padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18)">Prévia — não final</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;margin:16px 0 22px">
+          <button onClick="{{ rotateObject }}" style="background:transparent;border:1px solid #3A3F49;color:#fff;font:700 13px 'Inter';padding:11px;border-radius:10px;cursor:pointer">⟲ Girar</button>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font:600 11px 'Inter';color:#A8ADB3;flex:none">Zoom</span>
+            <input type="range" min="70" max="130" value="{{ zoom }}" onChange="{{ onZoom }}" style="flex:1">
+          </div>
+        </div>
+        <button onClick="{{ goToScreen3 }}" style="background:#FF6A00;color:#fff;border:none;font:700 15px 'Inter';padding:14px;border-radius:12px;cursor:pointer;width:100%">Aprovar e ver orçamento</button>
+      </sc-if>
+
+      <!-- SCREEN 3: ORÇAMENTO (light surface) -->
+      <sc-if value="{{ isScreen3 }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+          <h2 style="font:700 19px 'Orbitron';color:#1A1D23;margin:0">Seu orçamento</h2>
+          <div style="background:#EDEAE4;color:#565C66;font:600 11px 'Inter';padding:5px 10px;border-radius:999px">Expira em 3 dias</div>
+        </div>
+        <div style="background:#fff;border:1px solid #E4E1DA;border-radius:16px;padding:18px">
+          <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #EDEAE4"><span style="font:400 13px 'Inter';color:#565C66">Tamanho</span><span style="font:600 13px 'Inter';color:#1A1D23">15 cm</span></div>
+          <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #EDEAE4"><span style="font:400 13px 'Inter';color:#565C66">Material</span><span style="font:600 13px 'Inter';color:#1A1D23">PLA colorido</span></div>
+          <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #EDEAE4"><span style="font:400 13px 'Inter';color:#565C66">Prazo</span><span style="font:600 13px 'Inter';color:#1A1D23">5-7 dias úteis</span></div>
+          <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #EDEAE4"><span style="font:400 13px 'Inter';color:#565C66">Peça + acabamento</span><span style="font:600 13px 'Inter';color:#1A1D23">R$ 219,90</span></div>
+          <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #EDEAE4"><span style="font:400 13px 'Inter';color:#565C66">Frete</span><span style="font:600 13px 'Inter';color:#1A1D23">R$ 30,00</span></div>
+          <div style="display:flex;justify-content:space-between;padding:13px 0 0"><span style="font:700 15px 'Inter';color:#1A1D23">Total</span><span style="font:800 19px 'Inter';color:#FF6A00">R$ 249,90</span></div>
+        </div>
+        <button onClick="{{ goToScreen4 }}" style="background:#FF6A00;color:#fff;border:none;font:700 15px 'Inter';padding:14px;border-radius:12px;cursor:pointer;width:100%;margin-top:18px">Continuar para pagamento</button>
+      </sc-if>
+
+      <!-- SCREEN 4: CHECKOUT (light surface) -->
+      <sc-if value="{{ isScreen4 }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#1A1D23;border-radius:16px;padding:18px;color:#fff;margin-bottom:16px">
+          <div style="font:700 12px 'Inter';color:#A8ADB3;margin-bottom:10px">Resumo do pedido</div>
+          <div style="display:flex;justify-content:space-between;padding:6px 0;font:400 13px 'Inter';color:#fff"><span>Peça personalizada</span><span>R$ 249,90</span></div>
+          <div style="height:1px;background:#2E323B;margin:8px 0"></div>
+          <div style="display:flex;justify-content:space-between;padding:4px 0"><span style="font:700 13px 'Inter'">{{ dueNowLabel }}</span><span style="font:800 17px 'Inter';color:#FF8A3D">{{ dueNowValue }}</span></div>
+          <sc-if value="{{ isSinal }}" hint-placeholder-val="{{ false }}">
+            <div style="font:400 11.5px 'Inter';color:#A8ADB3;margin-top:6px">Restante de R$ 174,93 cobrado na entrega</div>
+          </sc-if>
+        </div>
+        <div style="background:#fff;border:1px solid #E4E1DA;border-radius:16px;padding:18px">
+          <h2 style="font:700 17px 'Orbitron';color:#1A1D23;margin:0 0 14px">Pagamento</h2>
+          <div style="display:flex;gap:6px;background:#F0EEE9;border-radius:11px;padding:4px;margin-bottom:16px">
+            <button onClick="{{ setPaymentIntegral }}" style="{{ integralTabStyle }}">Integral</button>
+            <button onClick="{{ setPaymentSinal }}" style="{{ sinalTabStyle }}">Sinal (30%)</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div>
+              <div style="font:600 11px 'Inter';color:#565C66;margin-bottom:5px">Número do cartão</div>
+              <div style="border:1px solid #CFCAC0;border-radius:10px;padding:12px 14px;font:400 13.5px 'Inter';color:#A8ADB3">4242 4242 4242 4242</div>
+            </div>
+            <div style="display:flex;gap:10px">
+              <div style="flex:1">
+                <div style="font:600 11px 'Inter';color:#565C66;margin-bottom:5px">Validade</div>
+                <div style="border:1px solid #CFCAC0;border-radius:10px;padding:12px 14px;font:400 13.5px 'Inter';color:#A8ADB3">12/29</div>
+              </div>
+              <div style="flex:1">
+                <div style="font:600 11px 'Inter';color:#565C66;margin-bottom:5px">CVC</div>
+                <div style="border:1px solid #CFCAC0;border-radius:10px;padding:12px 14px;font:400 13.5px 'Inter';color:#A8ADB3">123</div>
+              </div>
+            </div>
+          </div>
+          <button style="background:#FF6A00;color:#fff;border:none;font:700 15px 'Inter';padding:14px;border-radius:12px;cursor:pointer;width:100%;margin-top:18px">{{ payButtonLabel }}</button>
+        </div>
+      </sc-if>
+
+      <!-- SCREEN 5: ACOMPANHAMENTO DE PEDIDO -->
+      <sc-if value="{{ isScreen5 }}" hint-placeholder-val="{{ false }}">
+        <h2 style="font:700 19px 'Orbitron';color:#fff;margin:0 0 4px">Pedido #3022</h2>
+        <p style="font:400 13px 'Inter';color:#A8ADB3;margin:0 0 24px">Sua peça personalizada está em produção.</p>
+        <div style="background:#22262E;border:1px solid #2E323B;border-radius:16px;padding:22px 20px">
+          <sc-for list="{{ timeline }}" as="step" hint-placeholder-count="5">
+            <div style="display:flex;gap:14px">
+              <div style="display:flex;flex-direction:column;align-items:center;flex:none">
+                <div style="{{ step.dotStyle }}"></div>
+                <div style="{{ step.lineWrapStyle }}"></div>
+              </div>
+              <div style="padding-bottom:24px">
+                <span style="{{ step.labelStyle }}">{{ step.label }}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background:#2E2419;border:1px solid #5C4326;border-radius:14px;padding:14px 16px;margin-top:18px">
+          <div style="font:700 12.5px 'Inter';color:#FF8A3D">Previsão de envio: 22 de julho</div>
+          <div style="font:400 12px 'Inter';color:#A8ADB3">Você recebe um e-mail quando a peça for despachada.</div>
+        </div>
+      </sc-if>
+
+      <!-- SCREEN 6: CATÁLOGO (light surface) -->
+      <sc-if value="{{ isScreen6 }}" hint-placeholder-val="{{ false }}">
+        <h2 style="font:700 19px 'Orbitron';color:#1A1D23;margin:0 0 4px">Catálogo</h2>
+        <p style="font:400 13px 'Inter';color:#565C66;margin:0 0 18px">Peças prontas, mesmo DNA da sua personalizada.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <sc-for list="{{ catalogProducts }}" as="p" hint-placeholder-count="6">
+            <div style="background:#fff;border:1px solid #E4E1DA;border-radius:14px;padding:12px">
+              <div style="{{ p.thumbStyle }}">produto</div>
+              <div style="font:700 12.5px 'Inter';color:#1A1D23;margin-bottom:3px">{{ p.name }}</div>
+              <div style="font:700 12.5px 'Inter';color:#FF6A00">{{ p.price }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- SCREEN 7: BIBLIOTECA DE PEÇAS -->
+      <sc-if value="{{ isScreen7 }}" hint-placeholder-val="{{ false }}">
+        <h2 style="font:700 19px 'Orbitron';color:#fff;margin:0 0 4px">Biblioteca de peças</h2>
+        <p style="font:400 13px 'Inter';color:#A8ADB3;margin:0 0 16px">Inspire-se com peças reais de clientes.</p>
+        <div style="display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:2px">
+          <sc-for list="{{ libraryTabs }}" as="t" hint-placeholder-count="5">
+            <button onClick="{{ t.onClick }}" style="{{ t.style }};flex:none">{{ t.label }}</button>
+          </sc-for>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <sc-for list="{{ libraryItems }}" as="it" hint-placeholder-count="8">
+            <div style="{{ it.style }}">peça</div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- SCREEN 8: ESTADOS DE SISTEMA -->
+      <sc-if value="{{ isScreen8 }}" hint-placeholder-val="{{ false }}">
+        <h2 style="font:700 19px 'Orbitron';color:#fff;margin:0 0 16px">Estados de sistema</h2>
+        <div style="display:flex;gap:5px;background:#22262E;border-radius:11px;padding:4px;margin-bottom:20px;overflow-x:auto">
+          <sc-for list="{{ systemTabs }}" as="t" hint-placeholder-count="4">
+            <button onClick="{{ t.onClick }}" style="{{ t.style }};flex:none">{{ t.label }}</button>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ isStateLoading }}" hint-placeholder-val="{{ true }}">
+          <div style="background:#22262E;border:1px solid #2E323B;border-radius:16px;padding:32px 20px;text-align:center">
+            <div style="width:40px;height:40px;border-radius:999px;border:4px solid #2E323B;border-top-color:#FF6A00;margin:0 auto 16px"></div>
+            <div style="font:700 13.5px 'Inter';color:#fff;margin-bottom:6px">Gerando seu modelo 3D…</div>
+            <div style="font:400 12px 'Inter';color:#A8ADB3">Pode levar até 2 minutos. Avisamos quando ficar pronto.</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isStateError }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#22262E;border:1px solid #5C2A2A;border-radius:16px;padding:26px 20px;text-align:center">
+            <div style="font:700 13.5px 'Inter';color:#F0837E;margin-bottom:6px">Não conseguimos gerar dessa vez</div>
+            <div style="font:400 12px 'Inter';color:#A8ADB3;margin-bottom:16px">Sua tentativa não foi descontada. Tente outra foto.</div>
+            <button style="background:#E5484D;color:#fff;border:none;font:700 13px 'Inter';padding:11px;border-radius:10px;cursor:pointer;width:100%">Tentar novamente</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isStateNoCredits }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#22262E;border:1px solid #2E323B;border-radius:16px;padding:26px 20px;text-align:center">
+            <div style="font:700 13.5px 'Inter';color:#fff;margin-bottom:6px">Suas tentativas grátis acabaram</div>
+            <div style="font:400 12px 'Inter';color:#A8ADB3;margin-bottom:16px">Compre um pacote para continuar experimentando.</div>
+            <button style="background:#FF6A00;color:#fff;border:none;font:700 13px 'Inter';padding:11px;border-radius:10px;cursor:pointer;width:100%">Comprar mais tentativas</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isStateEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#22262E;border:1px solid #2E323B;border-radius:16px;padding:26px 20px;text-align:center">
+            <div style="font:700 13.5px 'Inter';color:#fff;margin-bottom:6px">Nada por aqui ainda</div>
+            <div style="font:400 12px 'Inter';color:#A8ADB3;margin-bottom:16px">Você ainda não fez nenhum pedido.</div>
+            <button style="background:#FF6A00;color:#fff;border:none;font:700 13px 'Inter';padding:11px;border-radius:10px;cursor:pointer;width:100%">Enviar minha foto</button>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <!-- SCREEN 9: ADMIN -->
+      <sc-if value="{{ isScreen9 }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#0F1115;border-radius:16px;padding:18px;color:#fff;margin:-4px -2px">
+          <div style="font:700 15px 'Orbitron';margin-bottom:12px">Painel administrativo</div>
+          <div style="display:flex;gap:5px;background:#22262E;border-radius:10px;padding:4px;margin-bottom:16px">
+            <button onClick="{{ setAdminOps }}" style="{{ opsTabStyle }};flex:1">Operação</button>
+            <button onClick="{{ setAdminBiz }}" style="{{ bizTabStyle }};flex:1">Negócio</button>
+          </div>
+
+          <sc-if value="{{ isAdminOps }}" hint-placeholder-val="{{ true }}">
+            <div style="font:700 11px 'Inter';color:#A8ADB3;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">Fila de produção</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <sc-for list="{{ productionQueue }}" as="q" hint-placeholder-count="4">
+                <div style="background:#22262E;border-radius:10px;padding:12px">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font:700 12.5px 'Inter';color:#fff">{{ q.id }}</span><span style="font:700 12px 'Inter';color:#FF8A3D">{{ q.status }}</span></div>
+                  <div style="font:400 12px 'Inter';color:#fff;margin-bottom:4px">{{ q.item }}</div>
+                  <div style="display:flex;justify-content:space-between;font:400 11px 'Inter';color:#A8ADB3"><span>{{ q.printer }}</span><span>{{ q.pct }}</span></div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isAdminBiz }}" hint-placeholder-val="{{ false }}">
+            <div style="font:700 11px 'Inter';color:#A8ADB3;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">Funil de conversão</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px">
+              <div style="background:#22262E;border-radius:10px;padding:12px"><div style="font:600 10px 'Inter';color:#A8ADB3">Visitas → Upload</div><div style="font:800 18px 'Inter';margin-top:4px;color:#fff">38%</div></div>
+              <div style="background:#22262E;border-radius:10px;padding:12px"><div style="font:600 10px 'Inter';color:#A8ADB3">Cartoon aprovado</div><div style="font:800 18px 'Inter';margin-top:4px;color:#fff">61%</div></div>
+              <div style="background:#22262E;border-radius:10px;padding:12px"><div style="font:600 10px 'Inter';color:#A8ADB3">Orç. → Checkout</div><div style="font:800 18px 'Inter';margin-top:4px;color:#fff">24%</div></div>
+              <div style="background:#22262E;border-radius:10px;padding:12px"><div style="font:600 10px 'Inter';color:#A8ADB3">Custo por venda</div><div style="font:800 18px 'Inter';margin-top:4px;color:#FF8A3D">R$ 42</div></div>
+            </div>
+            <div style="font:700 11px 'Inter';color:#A8ADB3;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">Efetividade de recall</div>
+            <div style="background:#22262E;border-radius:10px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div><div style="font:600 10px 'Inter';color:#A8ADB3">Enviados</div><div style="font:800 16px 'Inter';margin-top:3px;color:#fff">1.204</div></div>
+              <div><div style="font:600 10px 'Inter';color:#A8ADB3">Abertura</div><div style="font:800 16px 'Inter';margin-top:3px;color:#fff">44%</div></div>
+              <div><div style="font:600 10px 'Inter';color:#A8ADB3">Recuperados</div><div style="font:800 16px 'Inter';margin-top:3px;color:#fff">128</div></div>
+              <div><div style="font:600 10px 'Inter';color:#A8ADB3">Receita</div><div style="font:800 16px 'Inter';margin-top:3px;color:#FF8A3D">R$ 18.7k</div></div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+    </div>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    screen: 0,
+    menuOpen: false,
+    creditsLeft: 2,
+    attemptCount: 2,
+    selectedAttempt: 1,
+    regenerating: false,
+    rotation: 0,
+    zoom: 100,
+    paymentMode: 'integral',
+    adminMode: 'operacao',
+    systemState: 'loading',
+    libraryCategory: 'todos'
+  };
+
+  goTo(n) { this.setState({ screen: n, menuOpen: false }); }
+  toggleMenu() { this.setState(s => ({ menuOpen: !s.menuOpen })); }
+
+  regenerate() {
+    if (this.state.creditsLeft <= 0 || this.state.regenerating) return;
+    this.setState({ regenerating: true });
+    setTimeout(() => {
+      this.setState(s => ({
+        regenerating: false,
+        creditsLeft: s.creditsLeft - 1,
+        attemptCount: s.attemptCount + 1,
+        selectedAttempt: s.attemptCount + 1
+      }));
+    }, 900);
+  }
+
+  selectAttempt(i) { this.setState({ selectedAttempt: i }); }
+  rotateObject() { this.setState(s => ({ rotation: (s.rotation + 60) % 360 })); }
+  onZoom(e) { this.setState({ zoom: Number(e.target.value) }); }
+  setPayment(mode) { this.setState({ paymentMode: mode }); }
+  setAdminMode(mode) { this.setState({ adminMode: mode }); }
+  setSystemState(v) { this.setState({ systemState: v }); }
+  setLibraryCategory(c) { this.setState({ libraryCategory: c }); }
+
+  renderVals() {
+    const s = this.state;
+    const labels = ['Upload', 'Cartoon', 'Preview 3D', 'Orçamento', 'Checkout', 'Pedido', 'Catálogo', 'Biblioteca', 'Estados', 'Admin'];
+    const menuItemStyle = (active) => 'padding:12px 16px;font:600 13.5px Inter;cursor:pointer;' + (active ? 'color:#FF6A00;background:#2E323B' : 'color:#fff');
+
+    const buyMenuItems = labels.slice(0, 5).map((label, i) => ({
+      label, num: i + 1,
+      onClick: () => this.goTo(i),
+      style: menuItemStyle(s.screen === i)
+    }));
+    const siteMenuItems = labels.slice(5).map((label, i) => {
+      const idx = i + 5;
+      return { label, onClick: () => this.goTo(idx), style: menuItemStyle(s.screen === idx) };
+    });
+
+    const attempts = [];
+    for (let i = 1; i <= s.attemptCount; i++) {
+      const isSelected = i === s.selectedAttempt;
+      attempts.push({
+        label: 'Tentativa ' + i,
+        onSelect: () => this.selectAttempt(i),
+        thumbStyle: 'flex:none;width:88px;height:66px;border-radius:10px;display:flex;align-items:flex-end;padding:7px;cursor:pointer;background:repeating-linear-gradient(45deg,#2E323B 0 8px,#22262E 8px 16px);' +
+          (isSelected ? 'outline:2px solid #FF6A00;outline-offset:2px' : 'outline:1px solid #2E323B')
+      });
+    }
+
+    const noCreditsLeft = s.creditsLeft <= 0;
+    const creditsLabel = noCreditsLeft ? 'Sem tentativas restantes' : '1 usada · +' + s.creditsLeft + ' disponíveis';
+    const mainPreviewStyle = 'height:260px;display:flex;align-items:center;justify-content:center;font:600 12px ui-monospace,monospace;color:#A8ADB3;background:repeating-linear-gradient(45deg,#2E323B 0 10px,#22262E 10px 20px);opacity:' + (s.regenerating ? '0.4' : '1');
+
+    const regenDisabled = noCreditsLeft || s.regenerating;
+    const regenButtonLabel = s.regenerating ? 'Gerando…' : 'Regenerar';
+    const regenButtonStyle = 'font:700 14px Inter;padding:12px;border-radius:11px;border:1px solid #3A3F49;background:transparent;color:#fff;cursor:pointer;width:100%;' + (regenDisabled ? 'opacity:0.5;cursor:not-allowed' : '');
+
+    const objectStyle = 'width:130px;height:130px;border-radius:16px;background:linear-gradient(135deg,#FF8A3D,#FF6A00);display:flex;align-items:center;justify-content:center;color:#fff;font:600 11px ui-monospace,monospace;transform:rotateY(' + s.rotation + 'deg) scale(' + (s.zoom / 100) + ');transition:transform .3s ease';
+
+    const orderLabels = ['Orçamento aprovado', 'Em produção', 'Impresso', 'Enviado', 'Entregue'];
+    const currentOrderStep = 1;
+    const timeline = orderLabels.map((label, i) => ({
+      label,
+      dotStyle: 'width:14px;height:14px;border-radius:999px;flex:none;margin-top:2px;' + (i <= currentOrderStep ? 'background:#FF6A00' : 'background:#2E323B'),
+      lineWrapStyle: i === orderLabels.length - 1 ? '' : 'width:2px;flex:1;min-height:20px;' + (i < currentOrderStep ? 'background:#FF6A00' : 'background:#2E323B'),
+      labelStyle: 'font:600 13px Inter;' + (i <= currentOrderStep ? 'color:#fff' : 'color:#565C66')
+    }));
+
+    const catalogProducts = [
+      { name: 'Vaso geométrico P', price: 'R$ 89,90' },
+      { name: 'Suporte de celular', price: 'R$ 59,90' },
+      { name: 'Luminária modular', price: 'R$ 149,90' },
+      { name: 'Organizador de mesa', price: 'R$ 69,90' },
+      { name: 'Porta-chaves parede', price: 'R$ 44,90' },
+      { name: 'Miniatura arquitetônica', price: 'R$ 119,90' }
+    ].map(p => ({ ...p, thumbStyle: 'height:90px;border-radius:10px;background:repeating-linear-gradient(45deg,#F0EEE9 0 10px,#E4E1DA 10px 20px);display:flex;align-items:center;justify-content:center;font:600 9.5px ui-monospace,monospace;color:#565C66;margin-bottom:8px' }));
+
+    const libraryCats = ['todos', 'pets', 'família', 'personagens', 'objetos'];
+    const libraryTabs = libraryCats.map(c => ({
+      label: c,
+      onClick: () => this.setLibraryCategory(c),
+      style: 'padding:7px 14px;border-radius:999px;border:1px solid ' + (s.libraryCategory === c ? '#FF6A00' : '#3A3F49') + ';background:' + (s.libraryCategory === c ? '#2E323B' : 'transparent') + ';color:' + (s.libraryCategory === c ? '#FF8A3D' : '#A8ADB3') + ';font:600 12px Inter;cursor:pointer;text-transform:capitalize'
+    }));
+    const libraryItems = Array.from({ length: 8 }).map(() => ({
+      style: 'aspect-ratio:1;border-radius:12px;background:repeating-linear-gradient(45deg,#22262E 0 10px,#2E323B 10px 20px);display:flex;align-items:center;justify-content:center;font:600 9.5px ui-monospace,monospace;color:#A8ADB3'
+    }));
+
+    const systemTabs = [
+      { key: 'loading', label: 'Gerando' },
+      { key: 'error', label: 'Erro' },
+      { key: 'nocredits', label: 'Sem créditos' },
+      { key: 'empty', label: 'Vazio' }
+    ].map(t => ({
+      label: t.label,
+      onClick: () => this.setSystemState(t.key),
+      style: 'padding:8px 13px;border:none;border-radius:8px;font:700 11.5px Inter;cursor:pointer;' + (s.systemState === t.key ? 'background:#FF6A00;color:#fff' : 'background:transparent;color:#A8ADB3')
+    }));
+
+    const isAdminOps = s.adminMode === 'operacao';
+    const opsTabStyle = 'padding:8px;border:none;border-radius:8px;font:700 12px Inter;cursor:pointer;' + (isAdminOps ? 'background:#FF6A00;color:#fff' : 'background:transparent;color:#A8ADB3');
+    const bizTabStyle = 'padding:8px;border:none;border-radius:8px;font:700 12px Inter;cursor:pointer;' + (!isAdminOps ? 'background:#FF6A00;color:#fff' : 'background:transparent;color:#A8ADB3');
+    const productionQueue = [
+      { id: '#3021', item: 'Vaso geométrico + cartoon', printer: 'Impressora 02', status: 'Imprimindo', pct: '64%' },
+      { id: '#3022', item: 'Miniatura personalizada', printer: 'Impressora 04', status: 'Na fila', pct: '—' },
+      { id: '#3019', item: 'Luminária modular', printer: 'Impressora 01', status: 'Finalizando', pct: '92%' },
+      { id: '#3017', item: 'Suporte de celular', printer: 'Impressora 03', status: 'Pausada', pct: '38%' }
+    ];
+
+    const isSinal = s.paymentMode === 'sinal';
+    const integralTabStyle = 'flex:1;padding:9px;border:none;border-radius:8px;font:700 12px Inter;cursor:pointer;' + (!isSinal ? 'background:#fff;color:#1A1D23;box-shadow:0 1px 3px rgba(0,0,0,.1)' : 'background:transparent;color:#565C66');
+    const sinalTabStyle = 'flex:1;padding:9px;border:none;border-radius:8px;font:700 12px Inter;cursor:pointer;' + (isSinal ? 'background:#fff;color:#1A1D23;box-shadow:0 1px 3px rgba(0,0,0,.1)' : 'background:transparent;color:#565C66');
+
+    const screenTitles = ['Foundrix', 'Foundrix', 'Foundrix', 'Foundrix', 'Foundrix', 'Pedido', 'Catálogo', 'Biblioteca', 'Estados', 'Admin'];
+    const lightSurfaceScreens = [3, 4, 6];
+    const isLight = lightSurfaceScreens.includes(s.screen);
+    const contentWrapStyle = 'flex:1;padding:20px 16px 32px;overflow-x:hidden;' + (isLight ? 'background:#F5F3EF' : 'background:#1A1D23');
+
+    return {
+      screenTitle: screenTitles[s.screen],
+      showProgress: s.screen <= 4,
+      progressFillStyle: 'height:100%;background:#FF6A00;transition:width .3s ease;width:' + (((s.screen + 1) / 5) * 100) + '%',
+      menuOpen: s.menuOpen,
+      toggleMenu: () => this.toggleMenu(),
+      buyMenuItems,
+      siteMenuItems,
+      goToLibrary: () => this.goTo(7),
+      contentWrapStyle,
+      isScreen0: s.screen === 0, isScreen1: s.screen === 1, isScreen2: s.screen === 2,
+      isScreen3: s.screen === 3, isScreen4: s.screen === 4, isScreen5: s.screen === 5,
+      isScreen6: s.screen === 6, isScreen7: s.screen === 7, isScreen8: s.screen === 8, isScreen9: s.screen === 9,
+      timeline, catalogProducts, libraryTabs, libraryItems, systemTabs,
+      isStateLoading: s.systemState === 'loading', isStateError: s.systemState === 'error',
+      isStateNoCredits: s.systemState === 'nocredits', isStateEmpty: s.systemState === 'empty',
+      isAdminOps, isAdminBiz: !isAdminOps, opsTabStyle, bizTabStyle,
+      setAdminOps: () => this.setAdminMode('operacao'),
+      setAdminBiz: () => this.setAdminMode('negocio'),
+      productionQueue,
+      goToScreen1: () => this.goTo(1), goToScreen2: () => this.goTo(2),
+      goToScreen3: () => this.goTo(3), goToScreen4: () => this.goTo(4),
+      creditsLabel, noCreditsLeft,
+      mainAttemptLabel: 'Tentativa ' + s.selectedAttempt,
+      mainPreviewStyle, regenerate: () => this.regenerate(), regenDisabled, regenButtonLabel, regenButtonStyle,
+      attempts, objectStyle, rotateObject: () => this.rotateObject(),
+      zoom: s.zoom, onZoom: (e) => this.onZoom(e),
+      setPaymentIntegral: () => this.setPayment('integral'), setPaymentSinal: () => this.setPayment('sinal'),
+      integralTabStyle, sinalTabStyle, isSinal,
+      dueNowLabel: isSinal ? 'Sinal agora' : 'Total agora',
+      dueNowValue: isSinal ? 'R$ 74,97' : 'R$ 249,90',
+      payButtonLabel: isSinal ? 'Pagar sinal de R$ 74,97' : 'Pagar R$ 249,90'
+    };
+  }
+}
+
+</script>
+</body>
+</html>

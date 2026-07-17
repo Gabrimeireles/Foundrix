@@ -2,5 +2,5 @@
   "name": "@foundrix/design-tokens",
   "private": true,
   "version": "0.1.0",
-  "main": "tokens.json"
+  "main": "tokens.js"
 }

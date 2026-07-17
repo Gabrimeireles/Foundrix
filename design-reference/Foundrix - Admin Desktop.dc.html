@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body{margin:0;background:#0F1115;font-family:'Inter',system-ui,sans-serif;color:#fff}
+    a{color:#FF6A00}
+    a:hover{color:#E65E00}
+    ::selection{background:#FF6A00;color:#fff}
+    table{border-collapse:collapse;width:100%}
+    .fx-diamond{width:6px;height:6px;background:#FF6A00;transform:rotate(45deg);flex:none}
+  </style>
+</helmet>
+
+<div style="display:flex;min-height:100vh;background:#0F1115">
+
+  <!-- SIDEBAR -->
+  <div style="width:220px;flex:none;background:#1A1D23;border-right:1px solid #2E323B;padding:20px 14px;display:flex;flex-direction:column;gap:4px">
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 8px 22px">
+      <div style="width:26px;height:26px;border-radius:6px;background:#FF6A00;display:flex;align-items:center;justify-content:center;font:800 12px 'Orbitron'">F</div>
+      <span style="font:700 14px 'Orbitron';letter-spacing:.02em">FOUNDRIX</span>
+    </div>
+    <div style="font:700 10px 'Inter';color:#565C66;text-transform:uppercase;letter-spacing:.06em;padding:8px 10px 4px">Modo</div>
+    <button onClick="{{ setAdminOps }}" style="{{ navOpsStyle }}"><span class="fx-diamond"></span>Operação</button>
+    <button onClick="{{ setAdminBiz }}" style="{{ navBizStyle }}"><span class="fx-diamond"></span>Negócio</button>
+    <div style="font:700 10px 'Inter';color:#565C66;text-transform:uppercase;letter-spacing:.06em;padding:18px 10px 4px">Seções</div>
+    <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="4">
+      <button onClick="{{ sec.onClick }}" style="{{ sec.style }}">{{ sec.label }}</button>
+    </sc-for>
+  </div>
+
+  <!-- MAIN -->
+  <div style="flex:1;padding:28px 32px;overflow-x:auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+      <h1 style="font:700 22px 'Orbitron';margin:0">{{ pageTitle }}</h1>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="background:#22262E;border:1px solid #2E323B;color:#A8ADB3;font:500 12.5px 'Inter';padding:8px 14px;border-radius:9px">15 jul 2026</div>
+        <div style="width:32px;height:32px;border-radius:999px;background:#2E323B;display:flex;align-items:center;justify-content:center;font:700 12px 'Inter'">AM</div>
+      </div>
+    </div>
+
+    <!-- OPERAÇÃO -->
+    <sc-if value="{{ isAdminOps }}" hint-placeholder-val="{{ true }}">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px">
+        <sc-for list="{{ opsKpis }}" as="k" hint-placeholder-count="4">
+          <div style="background:#1A1D23;border:1px solid #2E323B;border-radius:12px;padding:16px">
+            <div style="font:600 11px 'Inter';color:#A8ADB3">{{ k.label }}</div>
+            <div style="font:800 24px 'Inter';margin-top:6px;color:{{ k.color }}">{{ k.value }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px">
+        <div style="background:#1A1D23;border:1px solid #2E323B;border-radius:14px;padding:0;overflow:hidden">
+          <div style="padding:14px 18px;border-bottom:1px solid #2E323B;font:700 12.5px 'Inter';color:#fff">Fila de produção</div>
+          <table>
+            <tr style="background:#22262E">
+              <th style="text-align:left;padding:9px 18px;font:700 10.5px 'Inter';color:#A8ADB3">Pedido</th>
+              <th style="text-align:left;padding:9px 18px;font:700 10.5px 'Inter';color:#A8ADB3">Item</th>
+              <th style="text-align:left;padding:9px 18px;font:700 10.5px 'Inter';color:#A8ADB3">Impressora</th>
+              <th style="text-align:left;padding:9px 18px;font:700 10.5px 'Inter';color:#A8ADB3">Status</th>
+              <th style="text-align:right;padding:9px 18px;font:700 10.5px 'Inter';color:#A8ADB3">Progresso</th>
+            </tr>
+            <sc-for list="{{ productionQueue }}" as="q" hint-placeholder-count="6">
+              <tr style="border-top:1px solid #2E323B">
+                <td style="padding:11px 18px;font:600 12.5px 'Inter';color:#fff">{{ q.id }}</td>
+                <td style="padding:11px 18px;font:400 12.5px 'Inter';color:#DDE0E4">{{ q.item }}</td>
+                <td style="padding:11px 18px;font:400 12.5px 'Inter';color:#A8ADB3">{{ q.printer }}</td>
+                <td style="padding:11px 18px"><span style="{{ q.badgeStyle }}">{{ q.status }}</span></td>
+                <td style="padding:11px 18px;text-align:right;font:700 12.5px 'Inter';color:#FF8A3D">{{ q.pct }}</td>
+              </tr>
+            </sc-for>
+          </table>
+        </div>
+
+        <div style="background:#1A1D23;border:1px solid #2E323B;border-radius:14px;padding:18px">
+          <div style="font:700 12.5px 'Inter';color:#fff;margin-bottom:14px">Status das impressoras</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <sc-for list="{{ printers }}" as="p" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#22262E;border-radius:9px">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div style="{{ p.dotStyle }}"></div>
+                  <span style="font:600 12.5px 'Inter';color:#fff">{{ p.name }}</span>
+                </div>
+                <span style="font:500 11.5px 'Inter';color:#A8ADB3">{{ p.state }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- NEGÓCIO -->
+    <sc-if value="{{ isAdminBiz }}" hint-placeholder-val="{{ false }}">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px">
+        <sc-for list="{{ bizKpis }}" as="k" hint-placeholder-count="4">
+          <div style="background:#1A1D23;border:1px solid #2E323B;border-radius:12px;padding:16px">
+            <div style="font:600 11px 'Inter';color:#A8ADB3">{{ k.label }}</div>
+            <div style="font:800 24px 'Inter';margin-top:6px;color:{{ k.color }}">{{ k.value }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="background:#1A1D23;border:1px solid #2E323B;border-radius:14px;padding:20px;margin-bottom:16px">
+        <div style="font:700 12.5px 'Inter';color:#fff;margin-bottom:16px">Funil de conversão</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ funnel }}" as="f" hint-placeholder-count="5">
+            <div style="display:flex;align-items:center;gap:12px">
+              <span style="font:500 12px 'Inter';color:#A8ADB3;width:170px;flex:none">{{ f.label }}</span>
+              <div style="flex:1;height:20px;background:#22262E;border-radius:5px;overflow:hidden">
+                <div style="{{ f.barStyle }}"></div>
+              </div>
+              <span style="font:700 12.5px 'Inter';color:#fff;width:44px;text-align:right">{{ f.pct }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="background:#1A1D23;border:1px solid #2E323B;border-radius:14px;padding:0;overflow:hidden">
+        <div style="padding:14px 18px;border-bottom:1px solid #2E323B;font:700 12.5px 'Inter';color:#fff">Efetividade de recall (últimos 30 dias)</div>
+        <table>
+          <tr style="background:#22262E">
+            <th style="text-align:left;padding:9px 18px;font:700 10.5px 'Inter';color:#A8ADB3">Campanha</th>
+            <th style="text-align:right;padding:9px 18px;font:700 10.5px 'Inter';color:#A8ADB3">Enviados</th>
+            <th style="text-align:right;padding:9px 18px;font:700 10.5px 'Inter';color:#A8ADB3">Abertura</th>
+            <th style="text-align:right;padding:9px 18px;font:700 10.5px 'Inter';color:#A8ADB3">Recuperados</th>
+            <th style="text-align:right;padding:9px 18px;font:700 10.5px 'Inter';color:#A8ADB3">Receita</th>
+          </tr>
+          <sc-for list="{{ recallRows }}" as="r" hint-placeholder-count="3">
+            <tr style="border-top:1px solid #2E323B">
+              <td style="padding:11px 18px;font:600 12.5px 'Inter';color:#fff">{{ r.campaign }}</td>
+              <td style="padding:11px 18px;text-align:right;font:400 12.5px 'Inter';color:#DDE0E4">{{ r.sent }}</td>
+              <td style="padding:11px 18px;text-align:right;font:400 12.5px 'Inter';color:#DDE0E4">{{ r.open }}</td>
+              <td style="padding:11px 18px;text-align:right;font:400 12.5px 'Inter';color:#DDE0E4">{{ r.recovered }}</td>
+              <td style="padding:11px 18px;text-align:right;font:700 12.5px 'Inter';color:#FF8A3D">{{ r.revenue }}</td>
+            </tr>
+          </sc-for>
+        </table>
+      </div>
+    </sc-if>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { adminMode: 'operacao', section: 'visao' };
+
+  setAdminMode(m) { this.setState({ adminMode: m }); }
+  setSection(s) { this.setState({ section: s }); }
+
+  renderVals() {
+    const s = this.state;
+    const isAdminOps = s.adminMode === 'operacao';
+    const navStyle = (active) => 'display:flex;align-items:center;gap:9px;text-align:left;padding:9px 10px;border:none;border-radius:8px;font:600 13px Inter;cursor:pointer;' +
+      (active ? 'background:#2E323B;color:#fff' : 'background:transparent;color:#A8ADB3');
+
+    const sections = ['Visão geral', 'Pedidos', 'Clientes', 'Configurações'].map((label, i) => ({
+      label,
+      onClick: () => this.setSection(label),
+      style: navStyle(s.section === label) + ';padding-left:19px'
+    }));
+
+    const opsKpis = [
+      { label: 'Pedidos em fila', value: '12', color: '#fff' },
+      { label: 'Impressoras ativas', value: '3/4', color: '#fff' },
+      { label: 'Tempo médio/peça', value: '4h 20min', color: '#fff' },
+      { label: 'Atrasados', value: '1', color: '#F0837E' }
+    ];
+
+    const badgeStyle = (status) => {
+      const map = { 'Imprimindo': '#FF6A00', 'Na fila': '#565C66', 'Finalizando': '#4A9D6E', 'Pausada': '#C9A227' };
+      const c = map[status] || '#A8ADB3';
+      return 'font:700 11px Inter;padding:4px 9px;border-radius:999px;background:' + c + '22;color:' + c;
+    };
+    const productionQueue = [
+      { id: '#3021', item: 'Vaso geométrico + cartoon', printer: 'Impressora 02', status: 'Imprimindo', pct: '64%' },
+      { id: '#3022', item: 'Miniatura personalizada', printer: 'Impressora 04', status: 'Na fila', pct: '—' },
+      { id: '#3019', item: 'Luminária modular', printer: 'Impressora 01', status: 'Finalizando', pct: '92%' },
+      { id: '#3017', item: 'Suporte de celular', printer: 'Impressora 03', status: 'Pausada', pct: '38%' },
+      { id: '#3015', item: 'Boneco personalizado', printer: 'Impressora 02', status: 'Na fila', pct: '—' },
+      { id: '#3012', item: 'Porta-chaves parede', printer: 'Impressora 01', status: 'Finalizando', pct: '88%' }
+    ].map(q => ({ ...q, badgeStyle: badgeStyle(q.status) }));
+
+    const printerDot = (state) => 'width:8px;height:8px;border-radius:999px;' + (state === 'Ativa' ? 'background:#4A9D6E' : state === 'Manutenção' ? 'background:#C9A227' : 'background:#565C66');
+    const printers = [
+      { name: 'Impressora 01', state: 'Ativa', dotStyle: printerDot('Ativa') },
+      { name: 'Impressora 02', state: 'Ativa', dotStyle: printerDot('Ativa') },
+      { name: 'Impressora 03', state: 'Manutenção', dotStyle: printerDot('Manutenção') },
+      { name: 'Impressora 04', state: 'Ociosa', dotStyle: printerDot('Ociosa') }
+    ];
+
+    const bizKpis = [
+      { label: 'Receita (mês)', value: 'R$ 94.2k', color: '#fff' },
+      { label: 'Custo por venda', value: 'R$ 42', color: '#fff' },
+      { label: 'Ticket médio', value: 'R$ 231', color: '#fff' },
+      { label: 'Recall recuperado', value: 'R$ 18.7k', color: '#FF8A3D' }
+    ];
+
+    const funnelData = [
+      { label: 'Visitas', pct: 100 },
+      { label: 'Upload de foto', pct: 38 },
+      { label: 'Cartoon aprovado', pct: 61 * 0.38 / 1 > 0 ? 23 : 23 },
+      { label: 'Orçamento gerado', pct: 18 },
+      { label: 'Checkout concluído', pct: 9 }
+    ];
+    const funnel = funnelData.map(f => ({
+      label: f.label,
+      pct: f.pct + '%',
+      barStyle: 'height:100%;background:#FF6A00;width:' + f.pct + '%;border-radius:5px'
+    }));
+
+    const recallRows = [
+      { campaign: 'Preview 3D não finalizado', sent: '412', open: '46%', recovered: '58', revenue: 'R$ 9.4k' },
+      { campaign: 'Orçamento expirando', sent: '612', open: '41%', recovered: '52', revenue: 'R$ 7.1k' },
+      { campaign: 'Carrinho abandonado', sent: '180', open: '52%', recovered: '18', revenue: 'R$ 2.2k' }
+    ];
+
+    return {
+      isAdminOps, isAdminBiz: !isAdminOps,
+      setAdminOps: () => this.setAdminMode('operacao'),
+      setAdminBiz: () => this.setAdminMode('negocio'),
+      navOpsStyle: navStyle(isAdminOps),
+      navBizStyle: navStyle(!isAdminOps),
+      sections,
+      pageTitle: isAdminOps ? 'Operação' : 'Negócio',
+      opsKpis, productionQueue, printers,
+      bizKpis, funnel, recallRows
+    };
+  }
+}
+
+</script>
+</body>
+</html>
