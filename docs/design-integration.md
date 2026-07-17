@@ -37,6 +37,25 @@ checkout, modais, tabs do admin (Operação/Negócio), avatar de usuário,
 barra de progresso (geração em andamento), skeletons (loading), separadores
 e tooltips (ícones do admin).
 
+## Assets de marca (logo/ícone)
+
+- `apps/web/public/brand/foundrix-icon-square.png` (+ `icon-16/32/180/512.png`)
+  → ícone isolado, fundo transparente real, já plugado como favicon no
+  `index.html`.
+- `apps/web/src/components/BrandMark.tsx` → wordmark "FOUNDRIX" + tagline
+  como **texto real** (Orbitron), não como imagem — decisão deliberada:
+  o lockup gerado por IA veio com erro de digitação na tagline ("IMPRESSAO
+  SD" em vez de "IMPRESSÃO 3D"), então texto vivo evita esse risco e fica
+  editável/escalável. Usar `<BrandMark />` (ou `<BrandMark withTagline />`)
+  em qualquer tela que precise da marca, em vez de reproduzir manualmente.
+- `docs/brand/foundrix-moodboard.png` → moodboard de referência (não é
+  asset de produção).
+- `docs/brand/foundrix-lockup-COM-ERRO-tagline.png` → guardado só como
+  histórico; **não usar** (tem o erro de digitação). Se precisar de uma
+  versão em imagem única da tagline (ex.: post de rede social), regenerar
+  pedindo explicitamente "IMPRESSÃO 3D" com acento e o número 3, não a
+  imagem atual.
+
 ## Próximo prompt — Claude Code
 
 Cole isso no Claude Code, na raiz do repo, depois de rodar `pnpm install` e

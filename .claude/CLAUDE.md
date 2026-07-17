@@ -21,6 +21,12 @@ tarefa.
 - Marca: Foundrix. Cor primária laranja `#FF6A00` sobre base escura
   (grafite/navy). Fonte display Orbitron (logo/headlines), fonte de corpo
   Inter/Space Grotesk para todo o resto da UI.
+- Wordmark e tagline são **texto real**, via `<BrandMark />`
+  (`apps/web/src/components/BrandMark.tsx`) — nunca reproduzir como imagem
+  rasterizada (o lockup gerado por IA em `docs/brand/` tem um erro de
+  digitação na tagline e não deve ser usado). O ícone isolado em
+  `apps/web/public/brand/` é o único asset de marca em imagem, e já está
+  plugado como favicon.
 - Tokens reais ficam em `packages/design-tokens/tokens.js` (vieram do export
   do Claude Design, já plugados no `tailwind.config.ts`). Não inventar cores,
   tamanhos de fonte ou espaçamentos fora desse arquivo.
