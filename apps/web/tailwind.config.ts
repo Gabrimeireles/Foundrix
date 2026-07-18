@@ -11,7 +11,8 @@ export default {
       fontFamily: tokens.fontFamily,
       fontSize: tokens.fontSize,
       spacing: tokens.spacing,
-      borderRadius: tokens.borderRadius
+      borderRadius: tokens.borderRadius,
+      boxShadow: tokens.boxShadow
     }
   },
   plugins: [require("tailwindcss-animate")]

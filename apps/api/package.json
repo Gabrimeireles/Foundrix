@@ -7,8 +7,10 @@
     "dev": "nest start --watch",
     "lint": "eslint .",
     "test": "jest",
+    "test:e2e": "jest --config ./test/jest-e2e.json --runInBand",
     "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev"
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@nestjs/common": "^10.4.0",
@@ -27,15 +29,38 @@
     "stripe": "^16.9.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
-    "@foundrix/shared": "workspace:*"
+    "@foundrix/shared": "workspace:*",
+    "@aws-sdk/client-s3": "^3.632.0",
+    "@aws-sdk/s3-request-presigner": "^3.632.0",
+    "@gltf-transform/core": "^4.0.4",
+    "@gltf-transform/functions": "^4.0.4",
+    "@gltf-transform/extensions": "^4.0.4",
+    "meshoptimizer": "^0.22.0",
+    "bcrypt": "^5.1.1",
+    "cookie-parser": "^1.4.6",
+    "openai": "^4.60.0",
+    "sharp": "^0.33.5",
+    "multer": "^2.0.1"
   },
   "devDependencies": {
     "@nestjs/cli": "^10.4.0",
     "@nestjs/testing": "^10.4.0",
     "@types/node": "^22.5.0",
     "@types/passport-jwt": "^4.0.1",
+    "@types/bcrypt": "^5.0.2",
+    "@types/supertest": "^6.0.2",
+    "@types/cookie-parser": "^1.4.7",
+    "@types/jest": "^29.5.13",
+    "@types/express": "^4.17.21",
+    "@types/multer": "^1.4.12",
     "prisma": "^5.19.0",
     "typescript": "^5.6.0",
-    "jest": "^29.7.0"
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.5",
+    "supertest": "^7.0.0",
+    "tsx": "^4.19.0"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   }
 }

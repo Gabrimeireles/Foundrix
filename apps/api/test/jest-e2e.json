@@ -1,0 +1,13 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": "..",
+  "testEnvironment": "node",
+  "testRegex": ".e2e-spec.ts$",
+  "transform": { "^.+\\.(t|j)s$": ["ts-jest", { "isolatedModules": true }] },
+  "moduleNameMapper": {
+    "^@gltf-transform/core$": "<rootDir>/test/mocks/gltf-transform-core.mock.ts",
+    "^@gltf-transform/functions$": "<rootDir>/test/mocks/gltf-transform-functions.mock.ts",
+    "^meshoptimizer$": "<rootDir>/test/mocks/meshoptimizer.mock.ts"
+  },
+  "testTimeout": 20000
+}

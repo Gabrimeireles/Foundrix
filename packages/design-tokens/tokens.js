@@ -74,4 +74,11 @@ module.exports = {
     '2xl': '20px',
     full: '9999px',
   },
+  boxShadow: {
+    // Único uso decorativo: glow embaixo de botões primários laranja
+    cta: '0 4px 14px rgba(255,106,0,.35)',
+    'card-dark': '0 8px 24px rgba(0,0,0,.35)',
+    'card-light': '0 1px 3px rgba(0,0,0,.08)',
+    modal: '0 8px 30px rgba(0,0,0,.15)',
+  },
 };
