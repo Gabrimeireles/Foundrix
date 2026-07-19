@@ -18,7 +18,7 @@ export default function Checkout() {
   const { quoteId, orderId, setOrderId } = useStudioFlow();
 
   useEffect(() => {
-    if (!quoteId) navigate("/", { replace: true });
+    if (!quoteId) navigate("/studio", { replace: true });
     // Sem conta nenhuma (nem lead) — o e-mail deveria ter sido capturado
     // antes do preview 3D; se chegou aqui sem isso, algo pulou uma etapa.
     if (quoteId && !user) navigate("/studio/preview-3d", { replace: true });
@@ -57,21 +57,29 @@ function CompleteRegistrationGate() {
   }
 
   return (
-    <main className="min-h-screen bg-surface-light text-surface-text p-4 max-w-[520px] mx-auto">
-      <h2 className="font-display text-display-sm mb-2">Só falta uma senha</h2>
-      <p className="text-body-md text-surface-text-muted mb-5">Já temos seu e-mail — crie uma senha pra finalizar sua conta e confirmar o pagamento.</p>
-      <div className="bg-white border border-surface-border rounded-2xl p-4.5 flex flex-col gap-3">
-        <Field label="Senha" type="password" value={password} onChange={setPassword} />
-        {error && <p className="text-body-sm text-danger-500">{error}</p>}
-        <button
-          onClick={handleSubmit}
-          disabled={submitting || password.length < 8}
-          className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-bold text-body-md py-3 rounded-md"
-        >
-          {submitting ? "Salvando..." : "Continuar para pagamento"}
-        </button>
-      </div>
-    </main>
+    <div className="min-h-screen bg-surface-light">
+      <main className="max-w-6xl mx-auto text-surface-text px-4 lg:px-8 py-6 lg:py-14">
+        <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+          <div>
+            <h2 className="font-display text-display-md lg:text-display-lg mb-3">Só falta uma senha</h2>
+            <p className="text-body-lg text-surface-text-muted lg:max-w-md">
+              Já temos seu e-mail — crie uma senha pra finalizar sua conta e confirmar o pagamento.
+            </p>
+          </div>
+          <div className="bg-white border border-surface-border rounded-2xl p-5 lg:p-7 flex flex-col gap-3 lg:max-w-md lg:justify-self-end w-full">
+            <Field label="Senha" type="password" value={password} onChange={setPassword} />
+            {error && <p className="text-body-sm text-danger-500">{error}</p>}
+            <button
+              onClick={handleSubmit}
+              disabled={submitting || password.length < 8}
+              className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-bold text-body-md py-3 rounded-md"
+            >
+              {submitting ? "Salvando..." : "Continuar para pagamento"}
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
   );
 }
 
@@ -126,34 +134,38 @@ function PaymentStep({
   }, []);
 
   return (
-    <main className="min-h-screen bg-surface-light text-surface-text p-4 max-w-[520px] mx-auto">
-      <div className="bg-graphite-800 rounded-2xl p-4.5 text-white mb-4">
-        <div className="font-bold text-label text-graphite-200 mb-2.5">Resumo do pedido</div>
-        <div className="flex justify-between py-1.5 text-body-md">
-          <span>Peça personalizada</span>
-          <span>{priceBrl !== null ? priceBrl.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "..."}</span>
-        </div>
-        <div className="h-px bg-graphite-600 my-2" />
-        <div className="flex justify-between py-1">
-          <span className="font-bold text-body-md">Total a pagar agora</span>
-          <span className="font-extrabold text-body-lg text-orange-400">
-            {priceBrl !== null ? priceBrl.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "..."}
-          </span>
-        </div>
-        <p className="text-body-sm text-graphite-200 mt-1.5">Pagamento único e integral — sem sinal, sem cobrança futura.</p>
-      </div>
+    <div className="min-h-screen bg-surface-light">
+      <main className="max-w-6xl mx-auto text-surface-text px-4 lg:px-8 py-6 lg:py-14">
+        <div className="lg:grid lg:grid-cols-[1fr,1.2fr] lg:gap-10 lg:items-start">
+          <div className="bg-graphite-800 rounded-2xl p-4.5 lg:p-6 text-white mb-4 lg:mb-0">
+            <div className="font-bold text-label text-graphite-200 mb-2.5">Resumo do pedido</div>
+            <div className="flex justify-between py-1.5 text-body-md">
+              <span>Peça personalizada</span>
+              <span>{priceBrl !== null ? priceBrl.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "..."}</span>
+            </div>
+            <div className="h-px bg-graphite-600 my-2" />
+            <div className="flex justify-between py-1">
+              <span className="font-bold text-body-md">Total a pagar agora</span>
+              <span className="font-extrabold text-body-lg text-orange-400">
+                {priceBrl !== null ? priceBrl.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "..."}
+              </span>
+            </div>
+            <p className="text-body-sm text-graphite-200 mt-1.5">Pagamento único e integral — sem sinal, sem cobrança futura.</p>
+          </div>
 
-      <div className="bg-white border border-surface-border rounded-2xl p-4.5">
-        <h2 className="font-display text-display-sm mb-3.5">Pagamento</h2>
-        {error && <p className="text-body-sm text-danger-500 mb-3">{error}</p>}
-        {!stripePromise && <p className="text-body-sm text-surface-text-muted">Pagamento indisponível nesta configuração (chave pública do Stripe ausente).</p>}
-        {stripePromise && clientSecret && (
-          <Elements stripe={stripePromise} options={{ clientSecret }}>
-            <CardPaymentForm orderId={orderId!} clientSecret={clientSecret} onPaid={onPaid} />
-          </Elements>
-        )}
-      </div>
-    </main>
+          <div className="bg-white border border-surface-border rounded-2xl p-4.5 lg:p-6">
+            <h2 className="font-display text-display-sm mb-3.5">Pagamento</h2>
+            {error && <p className="text-body-sm text-danger-500 mb-3">{error}</p>}
+            {!stripePromise && <p className="text-body-sm text-surface-text-muted">Pagamento indisponível nesta configuração (chave pública do Stripe ausente).</p>}
+            {stripePromise && clientSecret && (
+              <Elements stripe={stripePromise} options={{ clientSecret }}>
+                <CardPaymentForm orderId={orderId!} clientSecret={clientSecret} onPaid={onPaid} />
+              </Elements>
+            )}
+          </div>
+        </div>
+      </main>
+    </div>
   );
 }
 

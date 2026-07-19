@@ -20,7 +20,7 @@ export default function Preview3D() {
   const { cartoonAttemptId } = useStudioFlow();
 
   useEffect(() => {
-    if (!cartoonAttemptId) navigate("/", { replace: true });
+    if (!cartoonAttemptId) navigate("/studio", { replace: true });
   }, [cartoonAttemptId, navigate]);
 
   // FR-010/Feature 4 (recall) — o preview 3D é a etapa mais cara (Meshy);
@@ -55,29 +55,38 @@ function EmailCaptureGate({ onDone }: { onDone: (token: string, user: { id: stri
   }
 
   return (
-    <main className="min-h-screen bg-graphite-800 text-white p-4 max-w-[520px] mx-auto">
-      <h2 className="font-display text-display-sm mb-2">Qual é o seu e-mail?</h2>
-      <p className="text-body-md text-graphite-200 mb-5">
-        A geração do modelo 3D é a etapa mais cara do processo — só pedimos seu e-mail aqui, sem senha, pra guardar seu progresso.
-      </p>
-      <div className="flex flex-col gap-3">
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="voce@exemplo.com"
-          className="w-full border border-graphite-500 bg-graphite-700 rounded-md px-3.5 py-3 text-body-md text-white"
-        />
-        {error && <p className="text-body-sm text-danger-500">{error}</p>}
-        <button
-          onClick={handleSubmit}
-          disabled={submitting || !email}
-          className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-bold text-body-lg py-3.5 rounded-lg shadow-cta"
-        >
-          {submitting ? "Salvando..." : "Continuar para o 3D"}
-        </button>
-      </div>
-    </main>
+    <div className="min-h-screen bg-graphite-800">
+      <main className="max-w-6xl mx-auto text-white px-4 lg:px-8 py-6 lg:py-14">
+        <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+          <div>
+            <h2 className="font-display text-display-md lg:text-display-lg mb-3">Qual é o seu e-mail?</h2>
+            <p className="text-body-lg text-graphite-200 lg:max-w-md">
+              A geração do modelo 3D é a etapa mais cara do processo — só pedimos seu e-mail aqui, sem senha, pra guardar seu progresso
+              caso você precise voltar depois.
+            </p>
+          </div>
+          <div className="bg-graphite-700 border border-graphite-600 rounded-2xl p-5 lg:p-7 lg:max-w-md lg:justify-self-end w-full">
+            <div className="flex flex-col gap-3">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="voce@exemplo.com"
+                className="w-full border border-graphite-500 bg-graphite-800 rounded-md px-3.5 py-3 text-body-md text-white"
+              />
+              {error && <p className="text-body-sm text-danger-500">{error}</p>}
+              <button
+                onClick={handleSubmit}
+                disabled={submitting || !email}
+                className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-bold text-body-lg py-3.5 rounded-lg shadow-cta"
+              >
+                {submitting ? "Salvando..." : "Continuar para o 3D"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
   );
 }
 
@@ -128,37 +137,47 @@ function GenerationStep() {
   }, [cartoonAttemptId]);
 
   return (
-    <main className="min-h-screen bg-graphite-800 text-white p-4 max-w-[520px] mx-auto">
-      <h2 className="font-display text-display-sm mb-3.5">Prévia do modelo 3D</h2>
+    <div className="min-h-screen bg-graphite-800">
+      <main className="max-w-6xl mx-auto text-white px-4 lg:px-8 py-6 lg:py-14">
+        <div className="grid lg:grid-cols-[1.3fr,0.7fr] gap-8 lg:gap-16 lg:items-center">
+          <div className="relative bg-graphite-900 border border-graphite-600 rounded-2xl h-[280px] lg:h-[520px] flex items-center justify-center overflow-hidden">
+            <div className="absolute top-3 right-3 bg-white/[.08] backdrop-blur-sm text-white text-label px-2.5 py-1.5 rounded-full border border-white/[.18] z-10">
+              Prévia — não final
+            </div>
+            {attempt?.status === "DONE" && attempt.outputSignedUrl ? (
+              <Canvas camera={{ position: [0, 0, 3] }}>
+                <ambientLight intensity={0.7} />
+                <directionalLight position={[2, 2, 2]} intensity={1} />
+                <Suspense fallback={null}>
+                  <Model url={attempt.outputSignedUrl} />
+                </Suspense>
+                <OrbitControls enablePan={false} />
+              </Canvas>
+            ) : (
+              <span className="text-body-sm text-graphite-200">{error ?? "Gerando modelo 3D..."}</span>
+            )}
+          </div>
 
-      <div className="relative bg-graphite-900 border border-graphite-600 rounded-2xl h-[280px] flex items-center justify-center overflow-hidden">
-        <div className="absolute top-3 right-3 bg-white/[.08] backdrop-blur-sm text-white text-label px-2.5 py-1.5 rounded-full border border-white/[.18] z-10">
-          Prévia — não final
+          <div>
+            <h2 className="font-display text-display-md lg:text-display-lg mb-3">Prévia do modelo 3D</h2>
+            <p className="text-body-md text-graphite-200 mb-6 lg:max-w-xs">
+              Gire e dê zoom pra conferir os detalhes. Esta é uma prévia com marca d'água — o arquivo final de impressão só é liberado
+              após o pagamento.
+            </p>
+
+            {blocked && <GenerationBlockedNotice kind="preview3d" />}
+
+            <button
+              onClick={() => navigate("/studio/orcamento")}
+              disabled={attempt?.status !== "DONE"}
+              className="w-full bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-bold text-body-lg py-3.5 rounded-lg shadow-cta transition-colors"
+            >
+              Aprovar e ver orçamento
+            </button>
+          </div>
         </div>
-        {attempt?.status === "DONE" && attempt.outputSignedUrl ? (
-          <Canvas camera={{ position: [0, 0, 3] }}>
-            <ambientLight intensity={0.7} />
-            <directionalLight position={[2, 2, 2]} intensity={1} />
-            <Suspense fallback={null}>
-              <Model url={attempt.outputSignedUrl} />
-            </Suspense>
-            <OrbitControls enablePan={false} />
-          </Canvas>
-        ) : (
-          <span className="text-body-sm text-graphite-200">{error ?? "Gerando modelo 3D..."}</span>
-        )}
-      </div>
-
-      {blocked && <GenerationBlockedNotice kind="preview3d" />}
-
-      <button
-        onClick={() => navigate("/studio/orcamento")}
-        disabled={attempt?.status !== "DONE"}
-        className="w-full mt-5 bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-bold text-body-lg py-3.5 rounded-lg shadow-cta transition-colors"
-      >
-        Aprovar e ver orçamento
-      </button>
-    </main>
+      </main>
+    </div>
   );
 }
 

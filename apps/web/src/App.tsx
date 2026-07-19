@@ -3,6 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/query-client";
 import { AuthProvider, RequireAuth, RequireRole } from "./lib/auth-context";
 import { StudioFlowProvider } from "./lib/studio-flow-context";
+import Home from "./pages/Home";
 import Upload from "./pages/Upload";
 import CartoonResult from "./pages/CartoonResult";
 import Preview3D from "./pages/Preview3D";
@@ -29,9 +30,12 @@ export default function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
+            {/* Site — landing page, mostra a empresa e leva pro Studio */}
+            <Route path="/" element={<Home />} />
+
             {/* Studio — funciona por inteiro em sessão anônima, compartilha estado do fluxo */}
             <Route element={<StudioLayout />}>
-              <Route path="/" element={<Upload />} />
+              <Route path="/studio" element={<Upload />} />
               <Route path="/studio/cartoon" element={<CartoonResult />} />
               <Route path="/studio/preview-3d" element={<Preview3D />} />
               <Route path="/studio/orcamento" element={<Quote />} />
