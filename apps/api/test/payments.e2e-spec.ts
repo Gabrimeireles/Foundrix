@@ -59,7 +59,10 @@ describe("Pagamento (FR-008/FR-009 — sempre integral, webhook idempotente)", (
 
     const orderBeforeWebhook = await request(server).get(`/orders/${orderId}`).set(auth).expect(200);
     expect(orderBeforeWebhook.body.status).toBe("QUOTE_APPROVED");
-    expect(orderBeforeWebhook.body.finalModelUrl).toBeNull();
+    // SC-003/Princípio III — a chave interna de storage nunca é devolvida crua; só existe
+    // como URL assinada (finalModelSignedUrl), e mesmo essa fica null até haver pagamento.
+    expect(orderBeforeWebhook.body.finalModelUrl).toBeUndefined();
+    expect(orderBeforeWebhook.body.finalModelSignedUrl).toBeNull();
 
     const webhookEvent = { type: "payment_intent.succeeded", data: { object: { id: paymentIntentId } } };
 

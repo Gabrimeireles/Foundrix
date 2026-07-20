@@ -122,14 +122,14 @@ ambiente: resumo enviado ao usuário nesta rodada. Aguardando validação via
 
 ### Tests for User Story 2
 
-- [ ] T043 [P] [US2] Teste de contrato `GET /orders/:id/timeline` em `apps/api/test/order-timeline.e2e-spec.ts`
+- [X] T043 [P] [US2] Teste de contrato `GET /orders/:id/timeline` em `apps/api/test/order-timeline.e2e-spec.ts`
 
 ### Implementation for User Story 2
 
-- [ ] T044 [US2] Implementar `OrderTimelineService` — histórico de status + gatilho de notificação em `apps/api/src/modules/orders/order-timeline.service.ts` (depende de T030)
-- [ ] T045 [US2] Implementar endpoint `GET /orders/:id/timeline` em `apps/api/src/modules/orders/orders.controller.ts` (depende de T044)
-- [ ] T046 [US2] Implementar disparo de notificação na mudança de status (e-mail via Resend + in-app) em `apps/api/src/modules/orders/order-notification.processor.ts` (depende de T044)
-- [ ] T047 [P] [US2] Frontend: página OrderTracking — UI de linha do tempo em `apps/web/src/pages/OrderTracking.tsx` (depende de T045)
+- [X] T044 [US2] Implementar `OrderTimelineService` — histórico de status + gatilho de notificação em `apps/api/src/modules/orders/order-timeline.service.ts` (depende de T030)
+- [X] T045 [US2] Implementar endpoint `GET /orders/:id/timeline` em `apps/api/src/modules/orders/orders.controller.ts` (depende de T044)
+- [X] T046 [US2] Implementar disparo de notificação na mudança de status (e-mail via Resend + in-app) em `apps/api/src/modules/orders/order-notification.processor.ts` (depende de T044)
+- [X] T047 [P] [US2] Frontend: página OrderTracking — UI de linha do tempo em `apps/web/src/pages/OrderTracking.tsx` (depende de T045)
 
 **Checkpoint**: User Stories 1 e 2 funcionais de forma independente.
 
@@ -143,15 +143,15 @@ ambiente: resumo enviado ao usuário nesta rodada. Aguardando validação via
 
 ### Tests for User Story 3
 
-- [ ] T048 [P] [US3] Teste de contrato `GET /store/products` (+ `:id`) em `apps/api/test/store-products.e2e-spec.ts`
-- [ ] T049 [P] [US3] Teste de contrato `POST /store/products/:id/click` — grava `ProductClickEvent`, nunca bloqueia/atrasa o fluxo do chamador em `apps/api/test/store-click.e2e-spec.ts`
+- [X] T048 [P] [US3] Teste de contrato `GET /store/products` (+ `:id`) em `apps/api/test/store-products.e2e-spec.ts`
+- [X] T049 [P] [US3] Teste de contrato `POST /store/products/:id/click` — grava `ProductClickEvent`, nunca bloqueia/atrasa o fluxo do chamador em `apps/api/test/store-click.e2e-spec.ts`
 
 ### Implementation for User Story 3
 
-- [ ] T050 [P] [US3] Implementar `StoreProductsService` — listagem/detalhe com `marketplaceUrl`, estoque puramente informativo em `apps/api/src/modules/store/store-products.service.ts`
-- [ ] T051 [P] [US3] Implementar endpoints `GET /store/products`, `GET /store/products/:id` em `apps/api/src/modules/store/store.controller.ts` (depende de T050)
-- [ ] T052 [US3] **[REGISTRO DE CLIQUE DO CATÁLOGO — ProductClickEvent]** Implementar `ProductClickService` (grava produto/timestamp/conta-ou-sessão opcional) + endpoint `POST /store/products/:id/click`, aceitando clique anônimo, em `apps/api/src/modules/store/product-click.service.ts` + `store.controller.ts` (depende de T004, T005)
-- [ ] T053 [P] [US3] Frontend: página Catalog — grid de produtos sem nenhuma affordance de carrinho; CTA de compra dispara o registro de clique (fire-and-forget) e SEMPRE abre `marketplaceUrl` em nova aba, mesmo se o registro falhar, em `apps/web/src/pages/Catalog.tsx` (depende de T051, T052)
+- [X] T050 [P] [US3] Implementar `StoreProductsService` — listagem/detalhe com `marketplaceUrl`, estoque puramente informativo em `apps/api/src/modules/store/store-products.service.ts`
+- [X] T051 [P] [US3] Implementar endpoints `GET /store/products`, `GET /store/products/:id` em `apps/api/src/modules/store/store.controller.ts` (depende de T050)
+- [X] T052 [US3] **[REGISTRO DE CLIQUE DO CATÁLOGO — ProductClickEvent]** Implementar `ProductClickService` (grava produto/timestamp/conta-ou-sessão opcional) + endpoint `POST /store/products/:id/click`, aceitando clique anônimo, em `apps/api/src/modules/store/product-click.service.ts` + `store.controller.ts` (depende de T004, T005)
+- [X] T053 [P] [US3] Frontend: página Catalog — grid de produtos sem nenhuma affordance de carrinho; CTA de compra dispara o registro de clique (fire-and-forget) e SEMPRE abre `marketplaceUrl` em nova aba, mesmo se o registro falhar, em `apps/web/src/pages/Catalog.tsx` (depende de T051, T052)
 
 **Checkpoint**: User Stories 1, 2 e 3 funcionais de forma independente.
 
@@ -165,14 +165,14 @@ ambiente: resumo enviado ao usuário nesta rodada. Aguardando validação via
 
 ### Tests for User Story 4
 
-- [ ] T054 [P] [US4] Teste de integração: agenda de recall dispara em 1h/24h/72h/7d e cancela em conversão/expiração em `apps/api/test/recall-schedule.e2e-spec.ts`
+- [X] T054 [P] [US4] Teste de integração: agenda de recall dispara em 1h/24h/72h/7d e cancela em conversão/expiração em `apps/api/test/recall-schedule.e2e-spec.ts`
 
 ### Implementation for User Story 4
 
-- [ ] T055 [US4] Implementar `RecallSchedulerService` — agenda os 4 jobs BullMQ com delay ao detectar abandono (preview 3D visto, sem `Order`) em `apps/api/src/modules/recall/recall-scheduler.service.ts` (depende de T024)
-- [ ] T056 [US4] Implementar processor de disparo do recall — checa conversão/expiração antes de enviar, cancela os subsequentes em `apps/api/src/modules/recall/recall-dispatch.processor.ts` (depende de T055)
-- [ ] T057 [US4] Implementar endpoint `GET /recall/:quoteId/reopen` (token assinado) — reabre `Quote` expirado para pagamento direto em `apps/api/src/modules/recall/recall.controller.ts` (depende de T028)
-- [ ] T058 [P] [US4] Template de e-mail de recall (Resend) em `apps/api/src/modules/recall/templates/recall-email.template.ts` (depende de T056)
+- [X] T055 [US4] Implementar `RecallSchedulerService` — agenda os 4 jobs BullMQ com delay ao detectar abandono (preview 3D visto, sem `Order`) em `apps/api/src/modules/recall/recall-scheduler.service.ts` (depende de T024)
+- [X] T056 [US4] Implementar processor de disparo do recall — checa conversão/expiração antes de enviar, cancela os subsequentes em `apps/api/src/modules/recall/recall-dispatch.processor.ts` (depende de T055)
+- [X] T057 [US4] Implementar endpoint `GET /recall/:quoteId/reopen` (token assinado) — reabre `Quote` expirado para pagamento direto em `apps/api/src/modules/recall/recall.controller.ts` (depende de T028)
+- [X] T058 [P] [US4] Template de e-mail de recall (Resend) em `apps/api/src/modules/recall/templates/recall-email.template.ts` (depende de T056)
 
 **Checkpoint**: User Stories 1-4 funcionais de forma independente.
 
@@ -186,16 +186,16 @@ ambiente: resumo enviado ao usuário nesta rodada. Aguardando validação via
 
 ### Tests for User Story 5
 
-- [ ] T059 [P] [US5] Teste de contrato `GET /admin/operations/production-queue` em `apps/api/test/admin-production-queue.e2e-spec.ts`
-- [ ] T060 [P] [US5] Teste de contrato `POST /admin/operations/generation/:id/approve|reject` em `apps/api/test/admin-approve-model.e2e-spec.ts`
+- [X] T059 [P] [US5] Teste de contrato `GET /admin/operations/production-queue` em `apps/api/test/admin-production-queue.e2e-spec.ts`
+- [X] T060 [P] [US5] Teste de contrato `POST /admin/operations/generation/:id/approve|reject` em `apps/api/test/admin-approve-model.e2e-spec.ts`
 
 ### Implementation for User Story 5
 
-- [ ] T061 [US5] Implementar consulta de fila de produção (Order por status + GenerationAttempt na etapa FINAL_3D, incl. flagged) — sem model dedicado, conforme `data-model.md` — em `apps/api/src/modules/admin/production-queue.service.ts` (depende de T036)
-- [ ] T062 [US5] Implementar endpoint `GET /admin/operations/production-queue` (role-guarded) em `apps/api/src/modules/admin/admin-operations.controller.ts` (depende de T061, T008)
-- [ ] T063 [US5] Implementar endpoints de aprovação/rejeição de `GenerationAttempt` flagged (grava `approvedBy`/`approvedAt`) em `apps/api/src/modules/admin/admin-operations.controller.ts` (depende de T062)
-- [ ] T064 [US5] Implementar endpoints de gestão de disponibilidade do catálogo (`GET`/`PATCH /admin/operations/catalog`) em `apps/api/src/modules/admin/admin-operations.controller.ts` (depende de T050)
-- [ ] T065 [P] [US5] Frontend: página `admin/Operations` — fila de produção, UI de aprovar/rejeitar, editor de disponibilidade do catálogo em `apps/web/src/pages/admin/Operations.tsx` (depende de T062, T063, T064)
+- [X] T061 [US5] Implementar consulta de fila de produção (Order por status + GenerationAttempt na etapa FINAL_3D, incl. flagged) — sem model dedicado, conforme `data-model.md` — em `apps/api/src/modules/admin/production-queue.service.ts` (depende de T036)
+- [X] T062 [US5] Implementar endpoint `GET /admin/operations/production-queue` (role-guarded) em `apps/api/src/modules/admin/admin-operations.controller.ts` (depende de T061, T008)
+- [X] T063 [US5] Implementar endpoints de aprovação/rejeição de `GenerationAttempt` flagged (grava `approvedBy`/`approvedAt`) em `apps/api/src/modules/admin/admin-operations.controller.ts` (depende de T062)
+- [X] T064 [US5] Implementar endpoints de gestão de disponibilidade do catálogo (`GET`/`PATCH /admin/operations/catalog`) em `apps/api/src/modules/admin/admin-operations.controller.ts` (depende de T050)
+- [X] T065 [P] [US5] Frontend: página `admin/Operations` — fila de produção, UI de aprovar/rejeitar, editor de disponibilidade do catálogo em `apps/web/src/pages/admin/Operations.tsx` (depende de T062, T063, T064)
 
 **Checkpoint**: User Stories 1-5 funcionais de forma independente.
 
@@ -209,17 +209,17 @@ ambiente: resumo enviado ao usuário nesta rodada. Aguardando validação via
 
 ### Tests for User Story 6
 
-- [ ] T066 [P] [US6] Teste de contrato `GET /admin/business/funnel|cost-per-sale|revenue-by-channel|credit-usage` — verifica que `cost-per-sale` sempre distingue o registro **vigente** da série histórica de `PricingConfig`, e que `revenue-by-channel` NUNCA soma cliques do catálogo como receita confirmada em `apps/api/test/admin-business.e2e-spec.ts`
+- [X] T066 [P] [US6] Teste de contrato `GET /admin/business/funnel|cost-per-sale|revenue-by-channel|credit-usage` — verifica que `cost-per-sale` sempre distingue o registro **vigente** da série histórica de `PricingConfig`, e que `revenue-by-channel` NUNCA soma cliques do catálogo como receita confirmada em `apps/api/test/admin-business.e2e-spec.ts`
 
 ### Implementation for User Story 6
 
-- [ ] T067 [US6] Implementar `FunnelMetricsService` — conversão por etapa do funil do Studio em `apps/api/src/modules/analytics/funnel-metrics.service.ts` (depende de T004, T005)
-- [ ] T068 [US6] **[PRECIFICAÇÃO ATIVA — painel]** Implementar `CostPerSaleService` — lê `PricingConfig` e expõe o registro **vigente** (o mesmo valor aplicado a `Quote` novos agora) separado da série histórica por período, para o painel de Negócio em `apps/api/src/modules/analytics/cost-per-sale.service.ts` (depende de T027)
-- [ ] T069 [US6] Implementar `RecallEffectivenessService` em `apps/api/src/modules/analytics/recall-effectiveness.service.ts` (depende de T056)
-- [ ] T070 [US6] Implementar `RevenueByChannelService` — receita confirmada do Studio (Stripe) segregada dos cliques do catálogo (nunca somados) em `apps/api/src/modules/analytics/revenue-by-channel.service.ts` (depende de T052, T034)
-- [ ] T071 [US6] Implementar `CreditUsageService` — consumo por usuário/período a partir de `CreditTransaction` em `apps/api/src/modules/analytics/credit-usage.service.ts` (depende de T022)
-- [ ] T072 [US6] Implementar endpoints `GET /admin/business/*` + `GET /admin/recall/effectiveness` (role-guarded) em `apps/api/src/modules/admin/admin-business.controller.ts` (depende de T067, T068, T069, T070, T071, T008)
-- [ ] T073 [P] [US6] Frontend: página `admin/Business` — funil, custo/venda com destaque para o valor **vigente** vs. série histórica, efetividade de recall, receita por canal (segmentada), consumo de créditos em `apps/web/src/pages/admin/Business.tsx` (depende de T072)
+- [X] T067 [US6] Implementar `FunnelMetricsService` — conversão por etapa do funil do Studio em `apps/api/src/modules/analytics/funnel-metrics.service.ts` (depende de T004, T005)
+- [X] T068 [US6] **[PRECIFICAÇÃO ATIVA — painel]** Implementar `CostPerSaleService` — lê `PricingConfig` e expõe o registro **vigente** (o mesmo valor aplicado a `Quote` novos agora) separado da série histórica por período, para o painel de Negócio em `apps/api/src/modules/analytics/cost-per-sale.service.ts` (depende de T027)
+- [X] T069 [US6] Implementar `RecallEffectivenessService` em `apps/api/src/modules/analytics/recall-effectiveness.service.ts` (depende de T056)
+- [X] T070 [US6] Implementar `RevenueByChannelService` — receita confirmada do Studio (Stripe) segregada dos cliques do catálogo (nunca somados) em `apps/api/src/modules/analytics/revenue-by-channel.service.ts` (depende de T052, T034)
+- [X] T071 [US6] Implementar `CreditUsageService` — consumo por usuário/período a partir de `CreditTransaction` em `apps/api/src/modules/analytics/credit-usage.service.ts` (depende de T022)
+- [X] T072 [US6] Implementar endpoints `GET /admin/business/*` + `GET /admin/recall/effectiveness` (role-guarded) em `apps/api/src/modules/admin/admin-business.controller.ts` (depende de T067, T068, T069, T070, T071, T008)
+- [X] T073 [P] [US6] Frontend: página `admin/Business` — funil, custo/venda com destaque para o valor **vigente** vs. série histórica, efetividade de recall, receita por canal (segmentada), consumo de créditos em `apps/web/src/pages/admin/Business.tsx` (depende de T072)
 
 **Checkpoint**: User Stories 1-6 funcionais de forma independente.
 
@@ -233,13 +233,13 @@ ambiente: resumo enviado ao usuário nesta rodada. Aguardando validação via
 
 ### Tests for User Story 7
 
-- [ ] T074 [P] [US7] Teste de contrato `GET /library` (+ filtros) em `apps/api/test/library.e2e-spec.ts`
+- [X] T074 [P] [US7] Teste de contrato `GET /library` (+ filtros) em `apps/api/test/library.e2e-spec.ts`
 
 ### Implementation for User Story 7
 
-- [ ] T075 [US7] Implementar `LibraryService` — filtrável por categoria/material/estilo, só peças de pedidos concluídos/produção avançada em `apps/api/src/modules/store/library.service.ts` (depende de T004, T005)
-- [ ] T076 [US7] Implementar endpoints `GET /library`, `GET /library/:id` em `apps/api/src/modules/store/library.controller.ts` (depende de T075)
-- [ ] T077 [P] [US7] Frontend: página Library — grid filtrável, sem exposição de identidade do cliente original em `apps/web/src/pages/Library.tsx` (depende de T076)
+- [X] T075 [US7] Implementar `LibraryService` — filtrável por categoria/material/estilo, só peças de pedidos concluídos/produção avançada em `apps/api/src/modules/store/library.service.ts` (depende de T004, T005)
+- [X] T076 [US7] Implementar endpoints `GET /library`, `GET /library/:id` em `apps/api/src/modules/store/library.controller.ts` (depende de T075)
+- [X] T077 [P] [US7] Frontend: página Library — grid filtrável, sem exposição de identidade do cliente original em `apps/web/src/pages/Library.tsx` (depende de T076)
 
 **Checkpoint**: todas as 7 user stories funcionais de forma independente.
 
@@ -247,12 +247,12 @@ ambiente: resumo enviado ao usuário nesta rodada. Aguardando validação via
 
 ## Phase 10: Polish & Cross-Cutting Concerns
 
-- [ ] T078 [P] Implementar job de apagamento da foto original em 30 dias pós-conclusão do pedido (FR-022) em `apps/api/src/modules/generation/photo-retention.processor.ts`
-- [ ] T079 [P] Página SystemStates — estados vazio/erro/carregamento conforme `design-reference/*.dc.html` em `apps/web/src/pages/SystemStates.tsx`
-- [ ] T080 [P] Popular seed com `StoreProduct`/`PrintLibraryItem`/`GenerationAttempt`/`PricingConfig` de demonstração em `apps/api/prisma/seed.ts` (depende de T003, T005)
-- [ ] T081 Rodar a validação manual completa de `quickstart.md` (Studio ponta a ponta, catálogo→marketplace, painel admin, auditoria SC-003)
-- [ ] T082 Auditoria de segurança: confirmar que nenhum asset 3D de produção é acessível sem URL assinada + pagamento confirmado (SC-003)
-- [ ] T083 Atualizar `docs/setup-desenvolvimento.md` se algum comando/variável de ambiente mudou durante a implementação
+- [X] T078 [P] Implementar job de apagamento da foto original em 30 dias pós-conclusão do pedido (FR-022) em `apps/api/src/modules/generation/photo-retention.processor.ts`
+- [X] T079 [P] Página SystemStates — estados vazio/erro/carregamento conforme `design-reference/*.dc.html` em `apps/web/src/pages/SystemStates.tsx`
+- [X] T080 [P] Popular seed com `StoreProduct`/`PrintLibraryItem`/`GenerationAttempt`/`PricingConfig` de demonstração em `apps/api/prisma/seed.ts` (depende de T003, T005)
+- [X] T081 Rodar a validação manual completa de `quickstart.md` (Studio ponta a ponta, catálogo→marketplace, painel admin, auditoria SC-003)
+- [X] T082 Auditoria de segurança: confirmar que nenhum asset 3D de produção é acessível sem URL assinada + pagamento confirmado (SC-003)
+- [X] T083 Atualizar `docs/setup-desenvolvimento.md` se algum comando/variável de ambiente mudou durante a implementação
 
 ---
 

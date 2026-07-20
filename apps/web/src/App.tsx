@@ -9,6 +9,7 @@ import CartoonResult from "./pages/CartoonResult";
 import Preview3D from "./pages/Preview3D";
 import Quote from "./pages/Quote";
 import Checkout from "./pages/Checkout";
+import RecallReopen from "./pages/RecallReopen";
 import OrderTracking from "./pages/OrderTracking";
 import Catalog from "./pages/Catalog";
 import Library from "./pages/Library";
@@ -40,6 +41,7 @@ export default function App() {
               <Route path="/studio/preview-3d" element={<Preview3D />} />
               <Route path="/studio/orcamento" element={<Quote />} />
               <Route path="/checkout" element={<Checkout />} />
+              <Route path="/recall/:quoteId/reopen" element={<RecallReopen />} />
             </Route>
 
             {/* Demais rotas públicas */}

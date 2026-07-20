@@ -67,14 +67,31 @@ model User {
   role         UserRole @default(CUSTOMER)
   createdAt    DateTime @default(now())
 
-  sessions           Session[]
-  generations        GenerationAttempt[]
-  quotes             Quote[]
-  orders             Order[]
-  creditLedger       CreditLedger?
-  creditTransactions CreditTransaction[]
-  productClickEvents ProductClickEvent[]
-  approvedGenerations GenerationAttempt[] @relation("GenerationApprovedBy")
+  sessions                Session[]
+  generations             GenerationAttempt[]
+  quotes                  Quote[]
+  orders                  Order[]
+  creditLedger            CreditLedger?
+  creditTransactions      CreditTransaction[]
+  productClickEvents      ProductClickEvent[]
+  approvedGenerations     GenerationAttempt[] @relation("GenerationApprovedBy")
+  notifications           Notification[]
+  quotePricingRuleUpdates QuotePricingRule[]
+}
+
+// Notificação in-app — gravada a cada mudança de status de Order (T046)
+// e, quando o canal de recall escolhido é IN_APP, a cada disparo de
+// recall (User Story 4). E-mail (Resend) é disparado à parte, sem
+// persistir linha própria além do RecallEvent já existente.
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  type      String // ex.: "ORDER_STATUS_CHANGED" | "RECALL"
+  message   String
+  orderId   String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
 }
 
 // Família de refresh tokens — permite revogar tudo em caso de reuso indevido
@@ -90,18 +107,18 @@ model Session {
 }
 
 model GenerationAttempt {
-  id         String           @id @default(cuid())
-  userId     String?
-  sessionKey String? // para usuário anônimo/curioso ainda sem cadastro
-  user       User?            @relation(fields: [userId], references: [id])
-  stage      GenerationStage
-  status     GenerationStatus @default(PENDING)
-  provider   String // ex: "openai" | "meshy"
-  creditsUsed Int             @default(0)
-  costUsd    Decimal          @db.Decimal(10, 4)
-  inputUrl   String? // foto original — apagada 30 dias pós-conclusão do pedido (FR-022)
-  outputUrl  String? // preview decimado/com marca d'água, nunca o arquivo final
-  createdAt  DateTime         @default(now())
+  id          String           @id @default(cuid())
+  userId      String?
+  sessionKey  String? // para usuário anônimo/curioso ainda sem cadastro
+  user        User?            @relation(fields: [userId], references: [id])
+  stage       GenerationStage
+  status      GenerationStatus @default(PENDING)
+  provider    String // ex: "openai" | "meshy"
+  creditsUsed Int              @default(0)
+  costUsd     Decimal          @db.Decimal(10, 4)
+  inputUrl    String? // foto original — apagada 30 dias pós-conclusão do pedido (FR-022)
+  outputUrl   String? // preview decimado/com marca d'água, nunca o arquivo final
+  createdAt   DateTime         @default(now())
 
   // Liga PREVIEW_3D/FINAL_3D de volta à geração CARTOON que os originou —
   // preview e final regeneram a malha a partir da MESMA imagem cartoon.
@@ -109,12 +126,16 @@ model GenerationAttempt {
   sourceGenerationAttempt   GenerationAttempt?  @relation("GenerationSource", fields: [sourceGenerationAttemptId], references: [id])
   derivedGenerations        GenerationAttempt[] @relation("GenerationSource")
 
-  // FR-016 — aprovação manual de modelo 3D sinalizado como problemático
+  // FR-016 — aprovação manual de modelo 3D sinalizado como problemático.
+  // rejectedAt distingue "ainda não revisado" (ambos nulos) de "revisado
+  // e rejeitado" (User Story 5) — sem ele a fila de produção não teria
+  // como parar de listar um item já decidido pelo operador.
   flaggedProblematic Boolean   @default(false)
   flagReason         String?
   approvedById       String?
   approvedBy         User?     @relation("GenerationApprovedBy", fields: [approvedById], references: [id])
   approvedAt         DateTime?
+  rejectedAt         DateTime?
 
   quotes             Quote[]
   creditTransactions CreditTransaction[]
@@ -135,11 +156,11 @@ model Quote {
   complexity String
 
   // FR-004/FR-024 — preço = componente base + custo operacional vigente
-  basePriceBrl       Decimal      @db.Decimal(10, 2)
-  operationalCostBrl Decimal      @db.Decimal(10, 2) @default(0)
+  basePriceBrl       Decimal        @db.Decimal(10, 2)
+  operationalCostBrl Decimal        @default(0) @db.Decimal(10, 2)
   pricingConfigId    String?
   pricingConfig      PricingConfig? @relation(fields: [pricingConfigId], references: [id])
-  priceBrl           Decimal      @db.Decimal(10, 2) // total = basePriceBrl + operationalCostBrl
+  priceBrl           Decimal        @db.Decimal(10, 2) // total = basePriceBrl + operationalCostBrl
 
   status    QuoteStatus @default(PENDING)
   expiresAt DateTime
@@ -162,6 +183,19 @@ model Order {
 
   payment           Payment?
   printLibraryItems PrintLibraryItem[]
+  statusEvents      OrderStatusEvent[]
+}
+
+// Histórico append-only de mudança de status — alimenta a linha do tempo
+// exibida ao cliente (User Story 2) e o gatilho de notificação (T046).
+// Uma linha é criada na criação do Order (QUOTE_APPROVED) e a cada
+// avanço de status feito pela operação (User Story 5).
+model OrderStatusEvent {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id])
+  status    OrderStatus
+  createdAt DateTime    @default(now())
 }
 
 model Payment {
@@ -179,6 +213,10 @@ model RecallEvent {
   quoteId     String
   quote       Quote         @relation(fields: [quoteId], references: [id])
   channel     RecallChannel
+  // Janela de disparo ("1h"/"24h"/"72h"/"7d", ver RecallSchedulerService) —
+  // sem isso o painel de Negócio (User Story 6) não teria como agrupar
+  // efetividade por campanha/etapa de abandono.
+  label       String
   sentAt      DateTime      @default(now())
   openedAt    DateTime?
   convertedAt DateTime?
@@ -202,15 +240,15 @@ model CreditLedger {
 // Log append-only de cada concessão/débito — auditoria + painel de Negócio.
 // userId nulo para sessão anônima (sessionKey preenchido nesse caso).
 model CreditTransaction {
-  id                   String                   @id @default(cuid())
-  userId               String?
-  user                 User?                    @relation(fields: [userId], references: [id])
-  sessionKey           String?
-  stage                GenerationStage
-  reason               CreditTransactionReason
-  generationAttemptId  String?
-  generationAttempt    GenerationAttempt?       @relation(fields: [generationAttemptId], references: [id])
-  createdAt            DateTime                 @default(now())
+  id                  String                  @id @default(cuid())
+  userId              String?
+  user                User?                   @relation(fields: [userId], references: [id])
+  sessionKey          String?
+  stage               GenerationStage
+  reason              CreditTransactionReason
+  generationAttemptId String?
+  generationAttempt   GenerationAttempt?      @relation(fields: [generationAttemptId], references: [id])
+  createdAt           DateTime                @default(now())
 }
 
 // FR-023 — histórico por período do custo operacional médio por venda
@@ -231,9 +269,33 @@ model PricingConfig {
 
 // Taxa USD→BRL fixa/manual (v1) — singleton, sem cotação de terceiro
 model ExchangeRateConfig {
-  id            String   @id @default(cuid())
-  usdToBrlRate  Decimal  @db.Decimal(10, 4) @default(5.00)
-  updatedAt     DateTime @updatedAt
+  id           String   @id @default(cuid())
+  usdToBrlRate Decimal  @default(5.00) @db.Decimal(10, 4)
+  updatedAt    DateTime @updatedAt
+}
+
+// Componente "base" do orçamento automático (tamanho × material ×
+// complexidade, FR-004) — editável pelo painel de Negócio em vez de fixo
+// no código. Uma linha por (kind, key); QuotesService lê tudo e monta os
+// 3 mapas em memória a cada orçamento. Seed inicial replica os valores
+// que antes eram constantes em quote-pricing.ts (sem mudar preço nenhum
+// até um admin editar).
+model QuotePricingRule {
+  id          String               @id @default(cuid())
+  kind        QuotePricingRuleKind
+  key         String
+  value       Decimal              @db.Decimal(10, 4)
+  updatedAt   DateTime             @updatedAt
+  updatedById String?
+  updatedBy   User?                @relation(fields: [updatedById], references: [id])
+
+  @@unique([kind, key])
+}
+
+enum QuotePricingRuleKind {
+  SIZE_MULTIPLIER
+  MATERIAL_BASE_BRL
+  COMPLEXITY_MULTIPLIER
 }
 
 model StoreProduct {

@@ -7,6 +7,7 @@ import { apiFetch, ApiError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
 import { useStudioFlow } from "@/lib/studio-flow-context";
 import { GenerationBlockedNotice } from "@/components/GenerationBlockedNotice";
+import { SiteHeader } from "@/components/SiteHeader";
 
 type GenerationAttemptView = {
   id: string;
@@ -56,6 +57,7 @@ function EmailCaptureGate({ onDone }: { onDone: (token: string, user: { id: stri
 
   return (
     <div className="min-h-screen bg-graphite-800">
+      <SiteHeader />
       <main className="max-w-6xl mx-auto text-white px-4 lg:px-8 py-6 lg:py-14">
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           <div>
@@ -138,6 +140,7 @@ function GenerationStep() {
 
   return (
     <div className="min-h-screen bg-graphite-800">
+      <SiteHeader />
       <main className="max-w-6xl mx-auto text-white px-4 lg:px-8 py-6 lg:py-14">
         <div className="grid lg:grid-cols-[1.3fr,0.7fr] gap-8 lg:gap-16 lg:items-center">
           <div className="relative bg-graphite-900 border border-graphite-600 rounded-2xl h-[280px] lg:h-[520px] flex items-center justify-center overflow-hidden">

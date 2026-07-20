@@ -40,10 +40,11 @@ checkout, sobre a MESMA conta.
 
 | Método | Rota | Auth | Descrição |
 |---|---|---|---|
-| `POST` | `/orders` | conta | Cria `Order` a partir de um `Quote` válido; estado inicial antes de qualquer pagamento. |
+| `POST` | `/orders` | conta | Cria `Order` a partir de um `Quote` válido; estado inicial antes de qualquer pagamento. 409 se o `Quote` já tem um `Order` (convertido); 410 se o `Quote` está `EXPIRED` (só reabre via `/recall/:quoteId/reopen`, FR-006). |
+| `GET` | `/orders/:id` | dono do recurso | Detalhe do pedido. **Nunca** devolve `finalModelUrl` cru (chave interna de storage) — o campo é substituído por `finalModelSignedUrl` (URL assinada de curta duração, revalidando o pagamento nesta mesma chamada, ou `null` se ainda não liberado). Ver auditoria SC-003 em `quickstart.md`. |
 | `POST` | `/payments/intent` | conta, dono do `Order` | Cria um Stripe PaymentIntent pelo **valor integral** do `Quote` (FR-009) — não aceita valor parcial. |
-| `POST` | `/payments/webhook` | assinatura Stripe | Valida assinatura; idempotente por `stripePaymentId`. Ao confirmar: (a) libera `Order` para a fila de produção, (b) dispara o job `final-3d` — nunca antes desta confirmação (FR-008). |
-| `GET` | `/orders/:id/timeline` | dono do recurso | Linha do tempo de status (FR-014), só para pedidos do Studio. |
+| `POST` | `/payments/webhook` | assinatura Stripe | Valida assinatura; idempotente por `stripePaymentId`. Ao confirmar: (a) libera `Order` para a fila de produção, (b) dispara o job `final-3d` — nunca antes desta confirmação (FR-008), (c) grava `OrderStatusEvent` e dispara notificação (e-mail + in-app) da mudança de status. |
+| `GET` | `/orders/:id/timeline` | dono do recurso | Linha do tempo de status (FR-014) — histórico completo de `OrderStatusEvent`, do `QUOTE_APPROVED` inicial até o estado atual. |
 
 **Erros a cobrir em teste de integração**: geração solicitada após a gratuita
 correspondente já ter sido usada (403/409, bloqueio definitivo, **sem**

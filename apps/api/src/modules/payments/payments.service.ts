@@ -4,6 +4,7 @@ import { OrderStatus, QuoteStatus } from "@prisma/client";
 import Stripe from "stripe";
 import { PrismaService } from "../../prisma/prisma.service";
 import { STRIPE_CLIENT } from "./stripe-client.provider";
+import { OrderTimelineService } from "../orders/order-timeline.service";
 
 @Injectable()
 export class PaymentsService {
@@ -12,7 +13,8 @@ export class PaymentsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
-    @Inject(STRIPE_CLIENT) private readonly stripe: Stripe
+    @Inject(STRIPE_CLIENT) private readonly stripe: Stripe,
+    private readonly timeline: OrderTimelineService
   ) {}
 
   /**
@@ -67,8 +69,10 @@ export class PaymentsService {
     await this.prisma.$transaction([
       this.prisma.payment.update({ where: { id: payment.id }, data: { status: "succeeded" } }),
       this.prisma.order.update({ where: { id: payment.orderId }, data: { status: OrderStatus.IN_PRODUCTION } }),
-      this.prisma.quote.update({ where: { id: payment.order.quoteId }, data: { status: QuoteStatus.CLOSED, closedAt: new Date() } })
+      this.prisma.quote.update({ where: { id: payment.order.quoteId }, data: { status: QuoteStatus.CLOSED, closedAt: new Date() } }),
+      this.timeline.statusEventCreateOp(payment.orderId, OrderStatus.IN_PRODUCTION)
     ]);
+    await this.timeline.notifyStatusChange(payment.orderId, OrderStatus.IN_PRODUCTION);
   }
 
   private async onPaymentFailed(intent: Stripe.PaymentIntent): Promise<void> {

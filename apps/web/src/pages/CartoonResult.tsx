@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api-client";
 import { useStudioFlow } from "@/lib/studio-flow-context";
+import { SiteHeader } from "@/components/SiteHeader";
 
 type GenerationAttemptView = {
   id: string;
@@ -27,6 +28,7 @@ export default function CartoonResult() {
 
   return (
     <div className="min-h-screen bg-graphite-800">
+      <SiteHeader />
       <main className="max-w-6xl mx-auto text-white px-4 lg:px-8 py-6 lg:py-14">
         <div className="grid lg:grid-cols-[1.2fr,0.8fr] gap-8 lg:gap-16 lg:items-center">
           <div className="relative bg-graphite-700 border border-graphite-600 rounded-2xl overflow-hidden aspect-square lg:aspect-[4/3] flex items-center justify-center">

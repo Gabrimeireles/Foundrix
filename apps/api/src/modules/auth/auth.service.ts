@@ -176,6 +176,18 @@ export class AuthService {
     });
   }
 
+  /**
+   * Autentica sem senha a partir só do userId — usado pelo link de
+   * recall (User Story 4): quem clica já foi identificado como dono do
+   * Quote pelo token assinado do próprio link, então não faz sentido
+   * pedir login de novo.
+   */
+  async issueSessionForUser(userId: string) {
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const tokens = await this.issueTokenPair(user.id, crypto.randomUUID());
+    return { ...tokens, user: { id: user.id, role: user.role, hasPassword: !!user.passwordHash } };
+  }
+
   private async revokeFamily(familyId: string): Promise<void> {
     await this.prisma.session.updateMany({
       where: { familyId, revokedAt: null },

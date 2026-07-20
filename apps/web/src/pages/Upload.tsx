@@ -1,7 +1,7 @@
 // Referência visual: design-reference/Foundrix - Mobile.dc.html -> comentário "SCREEN 0: UPLOAD / LANDING"
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { BrandMark } from "@/components/BrandMark";
+import { SiteHeader } from "@/components/SiteHeader";
 import { GenerationBlockedNotice } from "@/components/GenerationBlockedNotice";
 import { apiFetch, ApiError } from "@/lib/api-client";
 import { useStudioFlow } from "@/lib/studio-flow-context";
@@ -51,9 +51,8 @@ export default function Upload() {
 
   return (
     <div className="min-h-screen bg-graphite-800">
+      <SiteHeader />
       <main className="max-w-6xl mx-auto text-white px-4 lg:px-8 py-6 lg:py-14">
-        <BrandMark withTagline className="mb-8 lg:mb-12" />
-
         <div className="grid lg:grid-cols-[1.1fr,0.9fr] gap-10 lg:gap-16 items-start">
           <div>
             <div className="inline-flex items-center gap-2 bg-graphite-600 text-orange-400 text-label px-3 py-1.5 rounded-full mb-4">

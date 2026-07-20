@@ -3,6 +3,7 @@
 // do Studio; agora essa tela mora em /studio.
 import { Link } from "react-router-dom";
 import { BrandMark } from "@/components/BrandMark";
+import { SiteHeader } from "@/components/SiteHeader";
 
 const VALUE_PROPS = [
   {
@@ -32,31 +33,7 @@ const STEPS = [
 export default function Home() {
   return (
     <div className="min-h-screen bg-graphite-800 text-white">
-      <header className="fx-hex border-b border-graphite-600">
-        <nav className="max-w-6xl mx-auto flex items-center justify-between px-4 lg:px-8 py-3.5">
-          <BrandMark />
-          <div className="hidden sm:flex items-center gap-6 text-body-sm text-graphite-200">
-            <Link to="/biblioteca" className="hover:text-white">
-              Biblioteca
-            </Link>
-            <Link to="/loja" className="hover:text-white">
-              Loja
-            </Link>
-            <Link
-              to="/studio"
-              className="bg-orange-500 hover:bg-orange-600 text-white font-bold px-4 py-2 rounded-md transition-colors"
-            >
-              Ir para o Studio
-            </Link>
-          </div>
-          <Link
-            to="/studio"
-            className="sm:hidden bg-orange-500 hover:bg-orange-600 text-white font-bold text-body-sm px-3 py-2 rounded-md"
-          >
-            Studio
-          </Link>
-        </nav>
-      </header>
+      <SiteHeader />
 
       {/* Hero */}
       <section className="max-w-6xl mx-auto px-4 lg:px-8 py-14 lg:py-24 grid lg:grid-cols-2 gap-10 items-center">

@@ -10,6 +10,7 @@ import {
   Mesh3dGenerationProvider
 } from "../src/modules/generation/providers/generation-provider.interface";
 import { STRIPE_CLIENT } from "../src/modules/payments/stripe-client.provider";
+import { RESEND_CLIENT } from "../src/common/resend-client.provider";
 import { MeshProcessingService } from "../src/modules/generation/mesh-processing.service";
 import { MeshValidationService } from "../src/modules/generation/mesh-validation.service";
 import { createTestGlbBuffer, createTestPng } from "./fixtures/create-test-glb";
@@ -79,6 +80,15 @@ export function createFakeStripeClient() {
   };
 }
 
+/** Resend fake — evita chamada de rede real em teste; só registra o envio. */
+export function createFakeResendClient() {
+  return {
+    emails: {
+      send: async (params: { to: string | string[]; subject: string }) => ({ data: { id: `email_test_${crypto.randomBytes(8).toString("hex")}` }, error: null, ...params })
+    }
+  };
+}
+
 export async function buildTestApp(overrides?: {
   cartoonProvider?: CartoonGenerationProvider;
   mesh3dProvider?: Mesh3dGenerationProvider;
@@ -90,6 +100,8 @@ export async function buildTestApp(overrides?: {
     .useValue(overrides?.mesh3dProvider ?? fakeMesh3dProvider)
     .overrideProvider(STRIPE_CLIENT)
     .useValue(createFakeStripeClient())
+    .overrideProvider(RESEND_CLIENT)
+    .useValue(createFakeResendClient())
     .overrideProvider(MeshProcessingService)
     .useValue(fakeMeshProcessingService)
     .overrideProvider(MeshValidationService)

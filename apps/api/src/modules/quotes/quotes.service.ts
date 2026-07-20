@@ -3,6 +3,8 @@ import { GenerationStage, GenerationStatus, Prisma, Quote } from "@prisma/client
 import { PrismaService } from "../../prisma/prisma.service";
 import { PricingConfigService } from "./pricing-config.service";
 import { calculateBasePriceBrl, QuoteComplexity, QuoteMaterial, QuoteSize } from "./quote-pricing";
+import { QuotePricingRulesService } from "./quote-pricing-rules.service";
+import { RecallSchedulerService } from "../recall/recall-scheduler.service";
 
 const QUOTE_VALIDITY_DAYS = 7; // FR-006
 
@@ -10,7 +12,9 @@ const QUOTE_VALIDITY_DAYS = 7; // FR-006
 export class QuotesService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly pricingConfig: PricingConfigService
+    private readonly pricingConfig: PricingConfigService,
+    private readonly pricingRules: QuotePricingRulesService,
+    private readonly recallScheduler: RecallSchedulerService
   ) {}
 
   /** FR-004/FR-024 — orçamento automático = componente base + custo operacional vigente. */
@@ -27,13 +31,14 @@ export class QuotesService {
       throw new NotFoundException("Preview 3D concluído não encontrado para esta conta");
     }
 
-    const basePriceBrl = new Prisma.Decimal(calculateBasePriceBrl(size, material, complexity));
+    const pricingMaps = await this.pricingRules.getMaps();
+    const basePriceBrl = new Prisma.Decimal(calculateBasePriceBrl(pricingMaps, size, material, complexity));
     const { pricingConfigId, operationalCostBrl } = await this.pricingConfig.getCurrentOperationalCost();
     const priceBrl = basePriceBrl.plus(operationalCostBrl);
 
     const expiresAt = new Date(Date.now() + QUOTE_VALIDITY_DAYS * 24 * 60 * 60 * 1000);
 
-    return this.prisma.quote.create({
+    const quote = await this.prisma.quote.create({
       data: {
         userId,
         generationAttemptId: preview!.id,
@@ -47,6 +52,12 @@ export class QuotesService {
         expiresAt
       }
     });
+
+    // FR-010 — a partir daqui o Quote já reflete "preview 3D visto"; se
+    // não virar Order, o recall assume a partir de 1h.
+    await this.recallScheduler.scheduleForQuote(quote.id);
+
+    return quote;
   }
 
   async findById(id: string, userId: string): Promise<Quote> {

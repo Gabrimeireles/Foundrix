@@ -62,6 +62,16 @@ export class PricingConfigService {
     return { pricingConfigId: latest.id, operationalCostBrl: latest.avgCostPerSaleBrl };
   }
 
+  /** Linha vigente completa (painel de Negócio, T068) — null se nenhum PricingConfig existir ainda. */
+  getCurrent(): Promise<PricingConfig | null> {
+    return this.prisma.pricingConfig.findFirst({ orderBy: { computedAt: "desc" } });
+  }
+
+  /** Série histórica por período (painel de Negócio, T068), mais recente primeiro. */
+  getHistory(take = 24): Promise<PricingConfig[]> {
+    return this.prisma.pricingConfig.findMany({ orderBy: { computedAt: "desc" }, take });
+  }
+
   /** Taxa USD→BRL fixa/manual (v1) — nunca uma cotação de terceiro em tempo real. */
   private async getManualExchangeRate(): Promise<Prisma.Decimal> {
     const config = await this.prisma.exchangeRateConfig.findFirst();

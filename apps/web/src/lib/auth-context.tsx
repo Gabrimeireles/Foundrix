@@ -6,6 +6,8 @@ export type AuthUser = { id: string; role: "CUSTOMER" | "OPERATOR" | "ADMIN"; ha
 
 type AuthContextValue = {
   user: AuthUser;
+  /** true só durante a tentativa de reidratação inicial (mount) — usado por RequireAuth/RequireRole pra não redirecionar cedo demais. */
+  loading: boolean;
   setSession: (accessToken: string, user: NonNullable<AuthUser>) => void;
   updateUser: (patch: Partial<NonNullable<AuthUser>>) => void;
   clearSession: () => void;
@@ -15,6 +17,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser>(null);
+  const [loading, setLoading] = useState(true);
 
   const setSession = (accessToken: string, nextUser: NonNullable<AuthUser>) => {
     setApiAccessToken(accessToken);
@@ -41,11 +44,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then((res) => setSession(res.accessToken, res.user))
       .catch(() => {
         /* sem sessão válida — segue anônimo, comportamento normal */
-      });
+      })
+      .finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return <AuthContext.Provider value={{ user, setSession, updateUser, clearSession }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, loading, setSession, updateUser, clearSession }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
@@ -56,14 +60,18 @@ export function useAuth() {
 
 /** Bloqueia rotas de conta cadastrada (ex.: acompanhamento de pedido) — sessão anônima não basta. */
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  // Espera a reidratação inicial (refresh cookie) resolver antes de decidir —
+  // sem isso, toda navegação direta/reload derrubava até quem estava autenticado.
+  if (loading) return null;
   if (!user) return <Navigate to="/" replace />;
   return <>{children}</>;
 }
 
 /** Bloqueia rotas do painel admin a quem não for operador/admin. */
 export function RequireRole({ children, roles }: { children: ReactNode; roles: Array<"OPERATOR" | "ADMIN"> }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  if (loading) return null;
   if (!user || !roles.includes(user.role as "OPERATOR" | "ADMIN")) return <Navigate to="/" replace />;
   return <>{children}</>;
 }

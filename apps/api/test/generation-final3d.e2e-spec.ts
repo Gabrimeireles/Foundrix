@@ -60,8 +60,11 @@ describe("POST /generation/final-3d (FR-008/SC-003 — só pós-pagamento integr
     expect(finalRes.body.status).toBe("DONE");
 
     const orderAfter = await request(server).get(`/orders/${orderId}`).set(auth).expect(200);
+    // SC-003/Princípio III — nunca a chave crua de storage, só uma URL assinada de curta duração.
+    expect(orderAfter.body.finalModelUrl).toBeUndefined();
     if (!finalRes.body.flaggedProblematic) {
-      expect(orderAfter.body.finalModelUrl).toBeTruthy();
+      expect(orderAfter.body.finalModelSignedUrl).toBeTruthy();
+      expect(orderAfter.body.finalModelSignedUrl).toMatch(/^https?:\/\//);
     }
   });
 
