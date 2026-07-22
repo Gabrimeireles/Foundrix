@@ -5,6 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api-client";
 import { useStudioFlow } from "@/lib/studio-flow-context";
 import { SiteHeader } from "@/components/SiteHeader";
+import { StudioProgressBar } from "@/components/StudioProgressBar";
+import { CreditCounter } from "@/components/domain/CreditCounter";
 
 type GenerationAttemptView = {
   id: string;
@@ -29,6 +31,7 @@ export default function CartoonResult() {
   return (
     <div className="min-h-screen bg-graphite-800">
       <SiteHeader />
+      <StudioProgressBar />
       <main className="max-w-6xl mx-auto text-white px-4 lg:px-8 py-6 lg:py-14">
         <div className="grid lg:grid-cols-[1.2fr,0.8fr] gap-8 lg:gap-16 lg:items-center">
           <div className="relative bg-graphite-700 border border-graphite-600 rounded-2xl overflow-hidden aspect-square lg:aspect-[4/3] flex items-center justify-center">
@@ -40,7 +43,7 @@ export default function CartoonResult() {
           </div>
 
           <div>
-            <div className="inline-flex bg-graphite-600 text-orange-400 text-label px-2.5 py-1 rounded-full whitespace-nowrap mb-3">1ª geração gratuita usada</div>
+            <CreditCounter label="1ª geração gratuita usada" className="mb-3" />
             <h2 className="font-display text-display-md mb-3">Seu cartoon ficou assim</h2>
             <p className="text-body-md text-graphite-200 mb-7 lg:max-w-sm">
               Gostou? Continue para gerar o preview 3D e ver sua peça ganhar volume — ou envie outra foto pra tentar de novo.

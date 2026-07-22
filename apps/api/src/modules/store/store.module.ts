@@ -10,6 +10,6 @@ import { LibraryService } from "./library.service";
   imports: [AuthModule],
   controllers: [StoreController, LibraryController],
   providers: [StoreProductsService, ProductClickService, LibraryService],
-  exports: [StoreProductsService]
+  exports: [StoreProductsService, LibraryService]
 })
 export class StoreModule {}

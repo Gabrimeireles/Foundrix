@@ -5,12 +5,13 @@ import { AnalyticsModule } from "../analytics/analytics.module";
 import { QuotesModule } from "../quotes/quotes.module";
 import { AdminOperationsController } from "./admin-operations.controller";
 import { AdminBusinessController } from "./admin-business.controller";
+import { AdminContentController } from "./admin-content.controller";
 import { ProductionQueueService } from "./production-queue.service";
 import { RolesGuard } from "./roles.guard";
 
 @Module({
   imports: [AuthModule, StoreModule, AnalyticsModule, QuotesModule],
-  controllers: [AdminOperationsController, AdminBusinessController],
+  controllers: [AdminOperationsController, AdminBusinessController, AdminContentController],
   providers: [ProductionQueueService, RolesGuard]
 })
 export class AdminModule {}

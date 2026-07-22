@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api-client";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { StatusBadge } from "@/components/domain/StatusBadge";
 
 type QueueOrder = {
   id: string;
@@ -21,6 +22,7 @@ type ProductionQueue = {
   flaggedGenerationAttempts: FlaggedAttempt[];
 };
 type CatalogProduct = { id: string; name: string; stock: number; marketplaceUrl: string };
+type CatalogPage = { products: CatalogProduct[]; total: number; page: number; pageSize: number };
 
 const STATUS_LABELS: Record<string, string> = {
   QUOTE_APPROVED: "Orçamento aprovado",
@@ -39,6 +41,7 @@ export default function AdminOperations() {
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const [catalogPage, setCatalogPage] = useState(1);
 
   const { data: queue, isLoading } = useQuery({
     queryKey: ["admin-production-queue", statusFilter, page],
@@ -48,9 +51,10 @@ export default function AdminOperations() {
       )
   });
   const { data: catalog } = useQuery({
-    queryKey: ["admin-catalog"],
-    queryFn: () => apiFetch<CatalogProduct[]>("/admin/operations/catalog")
+    queryKey: ["admin-catalog", catalogPage],
+    queryFn: () => apiFetch<CatalogPage>(`/admin/operations/catalog?page=${catalogPage}`)
   });
+  const catalogTotalPages = catalog ? Math.max(1, Math.ceil(catalog.total / catalog.pageSize)) : 1;
 
   function selectFilter(status: string | null) {
     setStatusFilter(status);
@@ -111,9 +115,7 @@ export default function AdminOperations() {
                     <Td>{o.user.email}</Td>
                     <Td>{formatDate(o.createdAt)}</Td>
                     <Td align="right">
-                      <span className="text-label px-2.5 py-1 rounded-full bg-graphite-600 text-orange-300">
-                        {STATUS_LABELS[o.status] ?? o.status}
-                      </span>
+                      <StatusBadge status={o.status} />
                     </Td>
                   </tr>
                 ))}
@@ -182,14 +184,37 @@ export default function AdminOperations() {
         </div>
       </div>
 
-      {catalog && catalog.length > 0 && (
+      {catalog && catalog.products.length > 0 && (
         <div className="bg-graphite-800 border border-graphite-600 rounded-2xl p-4.5 mt-4">
           <div className="font-bold text-body-sm mb-3.5">Disponibilidade do catálogo</div>
           <div className="flex flex-col gap-2">
-            {catalog.map((p) => (
+            {catalog.products.map((p) => (
               <CatalogRow key={p.id} product={p} onSave={(stock) => updateStock.mutate({ id: p.id, stock })} />
             ))}
           </div>
+          {catalog.total > catalog.pageSize && (
+            <div className="flex items-center justify-between pt-3.5 mt-1">
+              <span className="text-body-sm text-graphite-300">
+                Página {catalog.page} de {catalogTotalPages} · {catalog.total} produto{catalog.total === 1 ? "" : "s"}
+              </span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setCatalogPage((p) => Math.max(1, p - 1))}
+                  disabled={catalogPage <= 1}
+                  className="border border-graphite-500 text-white text-body-sm font-semibold px-3 py-1.5 rounded-md disabled:opacity-40"
+                >
+                  Anterior
+                </button>
+                <button
+                  onClick={() => setCatalogPage((p) => Math.min(catalogTotalPages, p + 1))}
+                  disabled={catalogPage >= catalogTotalPages}
+                  className="border border-graphite-500 text-white text-body-sm font-semibold px-3 py-1.5 rounded-md disabled:opacity-40"
+                >
+                  Próxima
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </AdminShell>

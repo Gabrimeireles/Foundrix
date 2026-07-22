@@ -16,6 +16,8 @@ import Library from "./pages/Library";
 import SystemStates from "./pages/SystemStates";
 import AdminOperations from "./pages/admin/Operations";
 import AdminBusiness from "./pages/admin/Business";
+import AdminContent from "./pages/admin/Content";
+import { Toaster } from "./components/ui/sonner";
 
 function StudioLayout() {
   return (
@@ -76,9 +78,18 @@ export default function App() {
                 </RequireRole>
               }
             />
+            <Route
+              path="/admin/conteudo"
+              element={
+                <RequireRole roles={["OPERATOR", "ADMIN"]}>
+                  <AdminContent />
+                </RequireRole>
+              }
+            />
           </Routes>
         </BrowserRouter>
       </AuthProvider>
+      <Toaster />
     </QueryClientProvider>
   );
 }

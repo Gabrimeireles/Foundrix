@@ -30,7 +30,7 @@ describe("Gestão de catálogo — Operação (User Story 5)", () => {
     });
 
     const listRes = await request(server).get("/admin/operations/catalog").set(auth).expect(200);
-    expect(listRes.body.some((p: { id: string }) => p.id === product.id)).toBe(true);
+    expect(listRes.body.products.some((p: { id: string }) => p.id === product.id)).toBe(true);
 
     const patchRes = await request(server).patch(`/admin/operations/catalog/${product.id}`).set(auth).send({ stock: 10 }).expect(200);
     expect(patchRes.body.stock).toBe(10);

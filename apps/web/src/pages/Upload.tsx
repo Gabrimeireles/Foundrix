@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { SiteHeader } from "@/components/SiteHeader";
+import { StudioProgressBar } from "@/components/StudioProgressBar";
 import { GenerationBlockedNotice } from "@/components/GenerationBlockedNotice";
 import { apiFetch, ApiError } from "@/lib/api-client";
 import { useStudioFlow } from "@/lib/studio-flow-context";
@@ -52,6 +53,7 @@ export default function Upload() {
   return (
     <div className="min-h-screen bg-graphite-800">
       <SiteHeader />
+      <StudioProgressBar />
       <main className="max-w-6xl mx-auto text-white px-4 lg:px-8 py-6 lg:py-14">
         <div className="grid lg:grid-cols-[1.1fr,0.9fr] gap-10 lg:gap-16 items-start">
           <div>

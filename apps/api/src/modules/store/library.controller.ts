@@ -6,8 +6,13 @@ export class LibraryController {
   constructor(private readonly library: LibraryService) {}
 
   @Get()
-  findAll(@Query("category") category?: string, @Query("material") material?: string, @Query("style") style?: string) {
-    return this.library.findAll({ category, material, style });
+  findAll(
+    @Query("category") category?: string,
+    @Query("material") material?: string,
+    @Query("style") style?: string,
+    @Query("page") page?: string
+  ) {
+    return this.library.findAll({ category, material, style }, page ? Number(page) : 1);
   }
 
   @Get(":id")

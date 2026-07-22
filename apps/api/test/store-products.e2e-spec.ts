@@ -30,8 +30,20 @@ describe("Catálogo (User Story 3 — sem carrinho/checkout interno)", () => {
     const product = await seedProduct();
 
     const res = await request(server).get("/store/products").expect(200);
-    expect(Array.isArray(res.body)).toBe(true);
-    expect(res.body.some((p: { id: string }) => p.id === product.id)).toBe(true);
+    expect(Array.isArray(res.body.products)).toBe(true);
+    expect(res.body.products.some((p: { id: string }) => p.id === product.id)).toBe(true);
+  });
+
+  it("pagina a listagem (20/página) — não devolve o catálogo inteiro de uma vez", async () => {
+    app = await buildTestApp();
+    prisma = app.get(PrismaService);
+    const server = app.getHttpServer();
+    await seedProduct();
+
+    const res = await request(server).get("/store/products").expect(200);
+    expect(res.body.pageSize).toBe(20);
+    expect(res.body.products.length).toBeLessThanOrEqual(20);
+    expect(typeof res.body.total).toBe("number");
   });
 
   it("retorna o detalhe do produto incluindo marketplaceUrl", async () => {

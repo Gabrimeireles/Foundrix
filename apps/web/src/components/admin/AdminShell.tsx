@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
 import { BrandMark } from "@/components/BrandMark";
 
-export function AdminShell({ mode, title, children }: { mode: "operacao" | "negocio"; title: string; children: ReactNode }) {
+export function AdminShell({ mode, title, children }: { mode: "operacao" | "negocio" | "conteudo"; title: string; children: ReactNode }) {
   return (
     <div className="min-h-screen bg-graphite-900 text-white flex flex-col lg:flex-row">
       <aside className="lg:w-[220px] flex-none bg-graphite-800 border-b lg:border-b-0 lg:border-r border-graphite-600 p-3.5 flex lg:flex-col gap-1">
@@ -29,6 +29,15 @@ export function AdminShell({ mode, title, children }: { mode: "operacao" | "nego
           >
             <span className="w-1.5 h-1.5 bg-orange-500 rotate-45" />
             Negócio
+          </Link>
+          <Link
+            to="/admin/conteudo"
+            className={`flex items-center gap-2 px-2.5 py-2 rounded-md text-body-sm font-semibold ${
+              mode === "conteudo" ? "bg-graphite-600 text-white" : "text-graphite-300 hover:text-white"
+            }`}
+          >
+            <span className="w-1.5 h-1.5 bg-orange-500 rotate-45" />
+            Conteúdo
           </Link>
         </nav>
       </aside>

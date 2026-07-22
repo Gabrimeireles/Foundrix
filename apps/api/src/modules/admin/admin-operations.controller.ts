@@ -35,8 +35,8 @@ export class AdminOperationsController {
   }
 
   @Get("catalog")
-  getCatalog() {
-    return this.storeProducts.findAll();
+  getCatalog(@Query("page") page?: string) {
+    return this.storeProducts.findAll(page ? Number(page) : 1);
   }
 
   @Patch("catalog/:id")

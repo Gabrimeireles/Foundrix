@@ -1,7 +1,9 @@
 // Referência visual: design-reference/Foundrix - Mobile.dc.html -> comentário "SCREEN 6: CATÁLOGO (light surface)"
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api-client";
 import { SiteHeader } from "@/components/SiteHeader";
+import { ProductCard } from "@/components/domain/ProductCard";
 
 type StoreProduct = {
   id: string;
@@ -11,6 +13,7 @@ type StoreProduct = {
   imageUrl: string | null;
   marketplaceUrl: string;
 };
+type StoreProductsPage = { products: StoreProduct[]; total: number; page: number; pageSize: number };
 
 function formatBrl(value: string): string {
   return Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -27,10 +30,12 @@ function handleBuyClick(product: StoreProduct) {
 }
 
 export default function Catalog() {
-  const { data: products, isLoading } = useQuery({
-    queryKey: ["store-products"],
-    queryFn: () => apiFetch<StoreProduct[]>("/store/products")
+  const [page, setPage] = useState(1);
+  const { data, isLoading } = useQuery({
+    queryKey: ["store-products", page],
+    queryFn: () => apiFetch<StoreProductsPage>(`/store/products?page=${page}`)
   });
+  const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
   return (
     <div className="min-h-screen bg-surface-light">
@@ -43,26 +48,39 @@ export default function Catalog() {
 
         {isLoading && <p className="text-body-md text-surface-text-muted">Carregando...</p>}
 
-        {products && products.length === 0 && <p className="text-body-md text-surface-text-muted">Nenhum produto disponível no momento.</p>}
+        {data && data.products.length === 0 && <p className="text-body-md text-surface-text-muted">Nenhum produto disponível no momento.</p>}
 
-        {products && products.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {products.map((p) => (
-              <div key={p.id} className="bg-white border border-surface-border rounded-2xl p-3.5 flex flex-col">
-                <div className="aspect-square rounded-lg mb-2.5 bg-[repeating-linear-gradient(45deg,#F0EEE9_0_10px,#E4E1DA_10px_20px)] flex items-center justify-center text-body-sm text-surface-text-muted overflow-hidden">
-                  {p.imageUrl ? <img src={p.imageUrl} alt={p.name} className="w-full h-full object-cover" /> : "produto"}
+        {data && data.products.length > 0 && (
+          <>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              {data.products.map((p) => (
+                <ProductCard key={p.id} name={p.name} price={formatBrl(p.priceBrl)} imageUrl={p.imageUrl} onBuy={() => handleBuyClick(p)} />
+              ))}
+            </div>
+            {data.total > data.pageSize && (
+              <div className="flex items-center justify-between mt-6">
+                <span className="text-body-sm text-surface-text-muted">
+                  Página {data.page} de {totalPages} · {data.total} produto{data.total === 1 ? "" : "s"}
+                </span>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    disabled={page <= 1}
+                    className="border border-surface-border text-surface-text text-body-sm font-semibold px-3 py-1.5 rounded-md disabled:opacity-40"
+                  >
+                    Anterior
+                  </button>
+                  <button
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={page >= totalPages}
+                    className="border border-surface-border text-surface-text text-body-sm font-semibold px-3 py-1.5 rounded-md disabled:opacity-40"
+                  >
+                    Próxima
+                  </button>
                 </div>
-                <div className="font-bold text-body-sm text-surface-text mb-0.5 line-clamp-2">{p.name}</div>
-                <div className="font-bold text-body-sm text-orange-500 mb-3">{formatBrl(p.priceBrl)}</div>
-                <button
-                  onClick={() => handleBuyClick(p)}
-                  className="mt-auto bg-orange-500 hover:bg-orange-600 text-white font-bold text-body-sm py-2.5 rounded-md transition-colors"
-                >
-                  Comprar
-                </button>
               </div>
-            ))}
-          </div>
+            )}
+          </>
         )}
       </main>
     </div>

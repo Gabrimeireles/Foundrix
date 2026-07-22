@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api-client";
 import { SiteHeader } from "@/components/SiteHeader";
+import { OrderTimeline } from "@/components/domain/OrderTimeline";
 
 const STATUS_LABELS: Record<string, string> = {
   QUOTE_APPROVED: "Orçamento aprovado",
@@ -48,26 +49,13 @@ export default function OrderTracking() {
 
             {data && (
               <div className="bg-graphite-700 border border-graphite-600 rounded-2xl p-5 lg:p-6">
-                {STATUS_ORDER.map((status, i) => {
-                  const reached = i <= currentIndex;
-                  const eventDate = eventDateByStatus.get(status);
-                  return (
-                    <div key={status} className="flex gap-3.5">
-                      <div className="flex flex-col items-center flex-none">
-                        <div className={`w-3.5 h-3.5 rounded-full mt-0.5 ${reached ? "bg-orange-500" : "bg-graphite-600"}`} />
-                        {i < STATUS_ORDER.length - 1 && (
-                          <div className={`w-0.5 flex-1 min-h-[28px] ${i < currentIndex ? "bg-orange-500" : "bg-graphite-600"}`} />
-                        )}
-                      </div>
-                      <div className="pb-6">
-                        <span className={`font-semibold text-body-md ${reached ? "text-white" : "text-graphite-400"}`}>
-                          {STATUS_LABELS[status]}
-                        </span>
-                        {eventDate && <div className="text-body-sm text-graphite-300 mt-0.5">{formatDate(eventDate)}</div>}
-                      </div>
-                    </div>
-                  );
-                })}
+                <OrderTimeline
+                  currentIndex={currentIndex}
+                  steps={STATUS_ORDER.map((status) => {
+                    const eventDate = eventDateByStatus.get(status);
+                    return { label: STATUS_LABELS[status], date: eventDate ? formatDate(eventDate) : undefined };
+                  })}
+                />
               </div>
             )}
           </div>

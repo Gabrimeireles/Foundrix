@@ -39,7 +39,7 @@ describe("Biblioteca de peças (User Story 7, FR-011)", () => {
     });
 
     const res = await request(server).get("/library").query({ category: "objetos", material: "PLA" }).expect(200);
-    expect(res.body.some((i: { id: string }) => i.id === item.id)).toBe(true);
+    expect(res.body.items.some((i: { id: string }) => i.id === item.id)).toBe(true);
   });
 
   it("filtro combinado sem resultado retorna 200 e lista vazia (não erro)", async () => {
@@ -47,7 +47,17 @@ describe("Biblioteca de peças (User Story 7, FR-011)", () => {
     const server = app.getHttpServer();
 
     const res = await request(server).get("/library").query({ category: "categoria-inexistente-xyz" }).expect(200);
-    expect(res.body).toEqual([]);
+    expect(res.body.items).toEqual([]);
+  });
+
+  it("pagina a listagem (20/página) — não devolve a biblioteca inteira de uma vez", async () => {
+    app = await buildTestApp();
+    const server = app.getHttpServer();
+
+    const res = await request(server).get("/library").expect(200);
+    expect(res.body.pageSize).toBe(20);
+    expect(res.body.items.length).toBeLessThanOrEqual(20);
+    expect(typeof res.body.total).toBe("number");
   });
 
   it("inclui peças de pedidos em produção avançada (PRINTED/DELIVERED)", async () => {
@@ -61,7 +71,7 @@ describe("Biblioteca de peças (User Story 7, FR-011)", () => {
     });
 
     const res = await request(server).get("/library").expect(200);
-    expect(res.body.some((i: { id: string }) => i.id === item.id)).toBe(true);
+    expect(res.body.items.some((i: { id: string }) => i.id === item.id)).toBe(true);
   });
 
   it("nunca lista peças de pedidos ainda não avançados o suficiente (QUOTE_APPROVED/IN_PRODUCTION)", async () => {
@@ -75,7 +85,7 @@ describe("Biblioteca de peças (User Story 7, FR-011)", () => {
     });
 
     const res = await request(server).get("/library").expect(200);
-    expect(res.body.some((i: { id: string }) => i.id === item.id)).toBe(false);
+    expect(res.body.items.some((i: { id: string }) => i.id === item.id)).toBe(false);
 
     await request(server).get(`/library/${item.id}`).expect(404);
   });

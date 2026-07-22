@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, Param, Post, UseGuards } from "@nestjs/common";
+import { Controller, Get, HttpCode, Param, Post, Query, UseGuards } from "@nestjs/common";
 import { OptionalJwtAuthGuard } from "../auth/optional-jwt-auth.guard";
 import { OptionalActorGuard } from "../auth/optional-actor.guard";
 import { CurrentActor } from "../auth/current-actor.decorator";
@@ -14,8 +14,8 @@ export class StoreController {
   ) {}
 
   @Get()
-  findAll() {
-    return this.products.findAll();
+  findAll(@Query("page") page?: string) {
+    return this.products.findAll(page ? Number(page) : 1);
   }
 
   @Get(":id")

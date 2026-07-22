@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { apiFetch, ApiError } from "@/lib/api-client";
 import { useStudioFlow } from "@/lib/studio-flow-context";
 import { SiteHeader } from "@/components/SiteHeader";
+import { StudioProgressBar } from "@/components/StudioProgressBar";
 
 const SIZES = [
   { key: "SMALL", label: "Pequena (~10cm)" },
@@ -70,6 +71,7 @@ export default function Quote() {
   return (
     <div className="min-h-screen bg-surface-light">
       <SiteHeader />
+      <StudioProgressBar />
       <main className="max-w-6xl mx-auto text-surface-text px-4 lg:px-8 py-6 lg:py-14">
         <div className="grid lg:grid-cols-[1fr,1fr] gap-10 lg:gap-16 lg:items-start">
           <div>
