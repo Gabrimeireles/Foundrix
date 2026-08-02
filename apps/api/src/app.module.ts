@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { BullModule } from "@nestjs/bullmq";
+import { HealthController } from "./health.controller";
 import { PrismaModule } from "./prisma/prisma.module";
 import { AuthModule } from "./modules/auth/auth.module";
 import { UsersModule } from "./modules/users/users.module";
@@ -42,6 +43,7 @@ function parseRedisConnection(redisUrl: string | undefined) {
     AdminModule,
     RecallModule,
     AnalyticsModule
-  ]
+  ],
+  controllers: [HealthController]
 })
 export class AppModule {}
