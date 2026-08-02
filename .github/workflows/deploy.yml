@@ -1,0 +1,42 @@
+name: Deploy Homolog
+
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - "docs/**"
+      - "design-reference/**"
+      - "*.md"
+  workflow_dispatch:
+    inputs:
+      reset_database:
+        description: "Drop/recreate schema before deploy. This is destructive."
+        type: boolean
+        default: false
+      run_seeders:
+        description: "Run backend seeders after migration/reset."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  deploy:
+    uses: Gabrimeireles/reusable-workflows/.github/workflows/ci-cd.yml@v1
+    with:
+      project_name: foundrix
+      environment_name: homolog
+      reset_database: ${{ inputs.reset_database || false }}
+      run_seeders: ${{ inputs.run_seeders || false }}
+      use_tailscale: true
+    secrets:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      GHCR_PAT: ${{ secrets.GHCR_PAT }}
+      TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+      TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+      COMPOSE_ENV_EXTRA: ${{ secrets.COMPOSE_ENV_EXTRA }}
+      ENV_FILE_1: ${{ secrets.API_ENV_FILE }}

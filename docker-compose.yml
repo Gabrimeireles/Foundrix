@@ -7,13 +7,25 @@ services:
       POSTGRES_USER: foundrix
       POSTGRES_PASSWORD: foundrix
       POSTGRES_DB: foundrix
-    ports: ["5432:5432"]
+    ports: ["5433:5432"]
     volumes: ["pgdata:/var/lib/postgresql/data"]
 
   redis:
     image: redis:7-alpine
     restart: unless-stopped
     ports: ["6379:6379"]
+
+  # Storage S3-compatível para dev local — assets 3D (preview/final) e
+  # fotos enviadas, servidos sempre via URL assinada (nunca público direto)
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: devkey
+      MINIO_ROOT_PASSWORD: devsecret
+    command: server /data --console-address ":9001"
+    ports: ["9000:9000", "9001:9001"]
+    volumes: ["minio_data:/data"]
 
   # Opcional — só subir quando/se a busca vetorial for implementada
   surrealdb:
@@ -25,3 +37,4 @@ services:
 
 volumes:
   pgdata:
+  minio_data:

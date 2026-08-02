@@ -4,7 +4,13 @@
     "jsx": "react-jsx",
     "lib": ["ES2022", "DOM"],
     "baseUrl": ".",
-    "paths": { "@/*": ["src/*"] }
+    "paths": { "@/*": ["src/*"] },
+    // Vite (via esbuild/rollup) faz o bundle de verdade — tsc aqui é só
+    // gate de type-check (`tsc -b` no script `build`), nunca deve emitir
+    // .js/.d.ts dentro de src/ (base config liga "declaration" pensando
+    // no apps/api, que precisa mesmo do output real do tsc).
+    "noEmit": true,
+    "declaration": false
   },
   "include": ["src"]
 }

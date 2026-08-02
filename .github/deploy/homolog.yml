@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Gabrimeireles/reusable-workflows/main/.github/schema/deploy-config.schema.json
+version: 1
+
+project:
+  name: foundrix
+  deployPath: /srv/stacks/foundrix
+
+images:
+  - id: api
+    name: foundrix-api
+    context: .
+    dockerfile: apps/api/Dockerfile
+  - id: web
+    name: foundrix-web
+    context: .
+    dockerfile: apps/web/Dockerfile
+    buildArgs:
+      VITE_API_URL: "https://apifoundrix.grmeireles.dev"
+      # Stripe publishable keys are safe to commit (Stripe's own docs: they're meant for
+      # client-side use, unlike the secret key) — buildArgs values are literal, non-secret
+      # strings baked into the static bundle at build time, not resolved from a secret.
+      # TODO: replace with your real pk_live_/pk_test_ value before the first real deploy.
+      VITE_STRIPE_PUBLISHABLE_KEY: "pk_test_REPLACE_ME"
+
+compose:
+  source: docker-compose.homolog.yml
+  destination: docker-compose.yml
+  dependencyServices: [postgres, redis, minio, minio-init]
+  applicationServices: [api, web]
+
+environmentFiles:
+  - secret: API_ENV_FILE
+    destination: .env.api
+    required: true
+
+database:
+  enabled: true
+  engine: postgres
+  composeService: postgres
+  containerDatabase: foundrix
+  containerUser: foundrix
+  backup:
+    enabled: true
+    retentionDays: 14
+  migration:
+    service: api
+    command: "npx prisma migrate deploy"
+  reset:
+    command: "npx prisma migrate reset --force --skip-seed"
+  seed:
+    command: "npx tsx prisma/seed.ts"
+
+healthChecks:
+  - name: api-internal
+    type: compose
+    service: api
+    command: "curl -fsS http://127.0.0.1:3000/health"
+    retries: 20
+    intervalSeconds: 5
+  - name: web-internal
+    type: compose
+    service: web
+    command: "wget -qO- http://127.0.0.1:5173"
+    retries: 20
+    intervalSeconds: 5
+  - name: public
+    type: http
+    url: https://foundrix.grmeireles.dev
+    retries: 20
+    intervalSeconds: 10

@@ -28,9 +28,9 @@
 |---|---|---|
 | OpenAI (API key) | geração da imagem cartoon (gpt-image-1.5) | antes de testar o fluxo de geração |
 | Meshy (API key) | transformação da imagem em modelo 3D | antes de testar o fluxo de geração |
-| Stripe (conta + chaves) | checkout e pagamento parcial/integral | antes de testar checkout |
-| Provedor de e-mail transacional (Resend, Postmark ou SES) | e-mails de recall e confirmação de pedido | antes de testar o fluxo de recall |
-| Storage S3-compatível (Cloudflare R2, AWS S3 ou Supabase Storage) | armazenar preview decimado + arquivo 3D final, com URLs assinadas | antes de testar upload/preview |
+| Stripe (conta + chaves) | checkout — pagamento sempre integral, nunca parcial | antes de testar checkout |
+| Resend (API key) | e-mails de recall e de mudança de status do pedido — `RESEND_API_KEY` pode ficar vazio em dev, falha de envio é best-effort e nunca derruba a request | antes de testar o fluxo de recall com e-mail real |
+| Storage S3-compatível | armazenar preview decimado + arquivo 3D final, com URLs assinadas — localmente é o serviço `minio` do `docker compose` (`S3_ENDPOINT=http://localhost:9000`); em produção, Cloudflare R2/AWS S3/Supabase Storage | antes de testar upload/preview |
 | Hospedagem de banco Postgres gerenciado (Railway, Supabase, Neon) | produção — local usa o Docker Compose | só em deploy |
 
 Preencha as chaves em `.env` (copiado de `.env.example` na raiz do repo).
@@ -44,16 +44,26 @@ cd foundrix
 cp .env.example .env
 # preencher OPENAI_API_KEY, MESHY_API_KEY, STRIPE_SECRET_KEY, etc.
 
-docker compose up -d          # Postgres + Redis
+docker compose up -d postgres redis minio   # Postgres + Redis + MinIO (S3 local)
 pnpm install
-pnpm db:migrate               # aplica o schema.prisma inicial
 
-pnpm dev                      # web em :5173, api em :3000 (via turbo, em paralelo)
+cd apps/api
+pnpm exec prisma migrate deploy   # aplica todas as migrations (não usar `migrate dev` fora de um TTY interativo)
+pnpm exec prisma db seed          # StoreProduct/PrintLibraryItem/PricingConfig de demonstração
+PORT=3099 pnpm exec nest start --watch
+
+# em outro terminal
+cd apps/web
+pnpm exec vite --port 5174
 ```
+
+A porta 3000 do Nest costuma já estar ocupada em máquinas com outros
+projetos locais rodando — por isso o `PORT=3099` acima; ajuste
+`VITE_API_URL` em `apps/web/.env` de acordo.
 
 Em outro terminal, se for testar pagamento:
 ```bash
-stripe listen --forward-to localhost:3000/payments/webhook
+stripe listen --forward-to localhost:3099/payments/webhook
 ```
 
 ## 5. Claude Code — skills do projeto
